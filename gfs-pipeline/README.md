@@ -25,7 +25,7 @@ Program GitHub'da günde 4 kez çalışır, çıktıyı Cloudflare Pages'e yükl
 
 1. **Cloudflare** → sağ üstte profil → **My Profile → API Tokens → Create Token → Custom token**:
    - Permissions: `Account` · `Cloudflare Pages` · `Edit`
-   - Account Resources: kendi hesabın → **Create Token** → anahtarı kopyala.
+   - Account Resources: kendi hesabın → **Create Token** → anahtarı (cfut_...) kopyala. "Roll" eski anahtarı hemen geçersiz kılar.
    - **Account ID**: Workers & Pages sayfasının sağındaki "Account details" kutusunda (32 karakter, 0-9 ve a-f).
 2. **GitHub** deposunda **Settings → Secrets and variables → Actions → New repository secret**:
    - `CLOUDFLARE_API_TOKEN` = 1. adımdaki anahtar
