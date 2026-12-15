@@ -175,7 +175,7 @@ function render() {
 const DATA_URL = window.WX_DATA_URL || 'gfs/';
 const GW = 720, GA = 361;            // A bölümü: 0.5° (bulut, yağış, kar); B bölümü: 1° (rüzgar, sıcaklık)
 const KEEP_HOURS = 36;
-let meta = null;
+let meta = null, lastMetaRetry = 0;
 const grids = new Map(), loading = new Map();
 
 async function loadMeta() {
@@ -222,7 +222,11 @@ function loadHour(h) {
     }
     onHourLoaded(h);
     return d;
-  })().catch(() => null);
+  })().catch((e) => {
+    // yeni model çalıştırması yayınlanınca eski klasör kalkar → güncel listeyi tekrar oku
+    if (e.message === '404' && Date.now() - lastMetaRetry > 60000) { lastMetaRetry = Date.now(); loadMeta(); }
+    return null;
+  });
   loading.set(h, job);
   job.then(() => loading.delete(h));
   return job;

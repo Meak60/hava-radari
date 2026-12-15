@@ -20,19 +20,25 @@ python gfs_build.py --out ../radar-app/gfs --hours 40
 Sonra `radar-app` klasörünü bir web sunucusuyla aç (`config.js` → `WX_DATA_URL = 'gfs/'`).
 **Önemli:** APK/iOS derlemeden önce `radar-app/gfs` klasörünü sil; yoksa deneme verisi uygulamanın içine girer.
 
-## Yayına alma (ücretsiz)
-1. **Cloudflare** hesabı → R2 → bir kova (bucket) oluştur.
-   - Kovaya herkese açık erişim ver (r2.dev adresi ya da kendi alan adın).
-   - CORS kuralı ekle: `AllowedOrigins: ["*"]`, `AllowedMethods: ["GET", "HEAD"]`.
-   - R2 → "Manage API tokens" → Object Read & Write yetkili bir anahtar oluştur.
-2. **GitHub** hesabı → bu klasörleri (`gfs-pipeline`, `.github`) içeren bir depo oluştur.
-   - Settings → Secrets and variables → Actions:
-     - Secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
-     - Variables: `DATA_PUBLIC_URL` = kovanın herkese açık adresi + `/gfs/`
-   - Actions sekmesinden "GFS verisi" iş akışını bir kez elle çalıştır.
-3. `radar-app/config.js` içindeki `WX_DATA_URL` değerini `DATA_PUBLIC_URL` ile aynı yap, uygulamayı yeniden derle.
+## Yayına alma (ücretsiz): GitHub Actions + Cloudflare Pages
+Program GitHub'da günde 4 kez çalışır, çıktıyı Cloudflare Pages'e yükler (`.github/workflows/gfs.yml`).
+
+1. **Cloudflare** → sağ üstte profil → **My Profile → API Tokens → Create Token → Custom token**:
+   - Permissions: `Account` · `Cloudflare Pages` · `Edit`
+   - Account Resources: kendi hesabın → **Create Token** → anahtarı kopyala.
+   - **Account ID**: Cloudflare ana sayfasında hesabının adının yanındaki menüden "Copy account ID".
+2. **GitHub** deposunda **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLOUDFLARE_API_TOKEN` = 1. adımdaki anahtar
+   - `CLOUDFLARE_ACCOUNT_ID` = Account ID
+3. **Actions** sekmesi → "GFS verisi" → **Run workflow**. İlk çalıştırma Cloudflare'de `hava-radari`
+   projesini kendisi oluşturur; adres `https://hava-radari.pages.dev` olur (ad doluysa sonuna ek alır,
+   doğru adres Cloudflare → Workers & Pages → hava-radari sayfasında yazar).
+4. Adres belli olunca:
+   - GitHub → Variables → `DATA_PUBLIC_URL` = `https://<adres>/gfs/` (gereksiz çalışmaları önler)
+   - `radar-app/config.js` → `WX_DATA_URL` = aynı adres; uygulamayı yeniden derle.
+
+`_headers` dosyası CORS iznini (uygulamanın veriyi okuyabilmesi) ve önbellek sürelerini ayarlar.
 
 ## Maliyet
-- GitHub Actions: herkese açık depoda ücretsiz; özel depoda ayda 2000 dakika ücretsiz (bu iş ayda ~600-800 dakika).
-- Cloudflare R2: 10 GB depolama ve ayda 10 milyon okuma ücretsiz, dışarı veri aktarımı her zaman ücretsiz.
-  Bir kullanıcı günde ~25-100 okuma yapar; ücretsiz sınır günde binlerce aktif kullanıcıya yeter.
+- GitHub Actions: herkese açık depoda ücretsiz ve sınırsız.
+- Cloudflare Pages: kart gerekmez; ücretsiz planda trafik ve istek sınırsız, ayda 500 yükleme (bu iş ayda ~120).

@@ -1,0 +1,6 @@
+/*
+  Access-Control-Allow-Origin: *
+/gfs/latest.json
+  Cache-Control: no-cache
+/gfs/20*
+  Cache-Control: public, max-age=604800, immutable
