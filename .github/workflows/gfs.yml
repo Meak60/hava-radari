@@ -64,6 +64,14 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN boş"; exit 1; fi
           cp gfs-pipeline/_headers site/_headers
           echo '<!doctype html><meta charset="utf-8"><title>Hava Radarı verisi</title><p>Hava Radarı tahmin verisi (NOAA GFS).</p>' > site/index.html
+          # hata olursa Cloudflare mesajını özet olarak göster
+          report() { grep -E "ERROR|✘|code:|Authentication|permission|not found|exists" "$1" | sed 's/\x1b\[[0-9;]*m//g' | head -n 8 | while read -r l; do echo "::error::$l"; done; }
           # proje yoksa bir kez oluştur (varsa hata verir, yok sayılır)
-          npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main || true
-          npx --yes wrangler@4 pages deploy site --project-name "$PROJECT" --branch main --commit-dirty=true
+          if ! npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main > create.log 2>&1; then
+            cat create.log
+            grep -qiE "already exists|8000002" create.log || { echo "::warning::Proje oluşturulamadı"; report create.log; }
+          fi
+          if ! npx --yes wrangler@4 pages deploy site --project-name "$PROJECT" --branch main --commit-dirty=true > deploy.log 2>&1; then
+            cat deploy.log; report deploy.log; exit 1
+          fi
+          cat deploy.log
