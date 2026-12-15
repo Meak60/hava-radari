@@ -15,7 +15,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: [".github/workflows/gfs.yml", "gfs-pipeline/**"]
+    paths: [".github/workflows/gfs.yml", "gfs-pipeline/**", "web/**"]
 
 concurrency:
   group: gfs
@@ -67,7 +67,7 @@ jobs:
         run: |
           cp gfs-pipeline/_headers site/_headers
           touch site/.nojekyll
-          echo '<!doctype html><meta charset="utf-8"><title>Hava Radarı verisi</title><p>Hava Radarı tahmin verisi (NOAA GFS).</p>' > site/index.html
+          cp web/* site/        # tanıtım sayfası, gizlilik politikası (ve varsa app-ads.txt)
 
       - name: GitHub Pages paketi
         if: hashFiles('site/gfs/latest.json') != ''

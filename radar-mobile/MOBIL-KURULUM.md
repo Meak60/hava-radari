@@ -21,9 +21,9 @@ cd radar-mobile\android
 Ya da Android Studio ile: `npx cap open android` → Run ▶.
 
 ### Google Play'e yüklemek
-1. Google Play Console hesabı aç (tek seferlik 25 $).
-2. Android Studio → Build → Generate Signed App Bundle → yeni bir imza anahtarı (keystore) oluştur. **Bu anahtarı kaybetme**, güncellemeler için gerekir.
-3. Çıkan `.aab` dosyasını Play Console'a yükle; gizlilik politikası (konum kullanıldığı için) ve mağaza görselleri iste.
+Hazır: `play-store/HavaRadari-1.0.0.aab` (imzalı). Adımlar, mağaza metinleri, görseller ve form cevapları:
+`play-store/YAYINLAMA.md` ve `play-store/MAGAZA-METINLERI.md`.
+İmza anahtarı `imza/` klasöründe (Git'e girmez) — **yedekle**.
 
 ## iOS (iPhone)
 
@@ -46,7 +46,8 @@ Apple Developer Program (yıllık 99 $) gerekir.
 - Ya da web sürümünü kullan: siteyi yayınla (bkz. `../radar-app/KURULUM.md`), Safari → Paylaş → **Ana Ekrana Ekle**.
 
 ## Ayarlar
-- Uygulama kimliği: `app.havaradari.mobil` (mağazaya yüklemeden önce kendine özgü bir kimlikle değiştir: `capacitor.config.json`)
+- Uygulama kimliği (paket adı): `io.github.meak60.havaradari` — Play'e yüklendikten sonra değiştirilemez.
+- Reklam kimlikleri: `../radar-app/config.js` → `WX_ADMOB`
 - Uygulama adı: "Hava Radarı"
 - Konum izinleri: Android `AndroidManifest.xml`, iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`)
 - Simge ve açılış ekranı kaynakları: `assets/` → `npx capacitor-assets generate --android --ios`

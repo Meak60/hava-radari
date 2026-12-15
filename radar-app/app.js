@@ -35,8 +35,24 @@ function setBase(i) {
   baseIdx = i;
   BASES[i].layer.addTo(map).bringToBack();
   if (BASES[i].labels) labelLayer.addTo(map); else map.removeLayer(labelLayer);
+  if (borderLayer) { if (BASES[i].labels) map.removeLayer(borderLayer); else borderLayer.addTo(map); }
 }
 BASES[0].layer.addTo(map); if (BASES[0].labels) labelLayer.addTo(map);
+
+// Ülke sınırları: Natural Earth (kamu malı), uygulamanın içinde borders.json — dış servis yok.
+map.createPane('borders').style.zIndex = 420;
+map.getPane('borders').style.pointerEvents = 'none';
+let borderLayer = null;
+let PLACES = null;                       // [ad, enlem, boylam, nüfus] — GeoNames, nüfusa göre sıralı
+const placeLabels = L.layerGroup().addTo(map);
+let placeKey = '';
+fetch('borders.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d) return;
+  borderLayer = L.polyline(d, { pane: 'borders', renderer: L.canvas({ pane: 'borders' }), interactive: false,
+    color: '#ffffff', weight: 1.1, opacity: 0.55, smoothFactor: 1.5 });
+  if (!(BASES[baseIdx].labels)) borderLayer.addTo(map);
+  map.attributionControl.addAttribution('Sınırlar: Natural Earth');
+}).catch(() => {});
 $('layerBtn').onclick = () => { setBase((baseIdx + 1) % BASES.length); toast('Harita: ' + BASES[baseIdx].name, 1200); };
 
 function toast(msg, ms = 2500) {
@@ -685,20 +701,53 @@ function updateCities() {
     if (m._html !== html) { m._html = html; m.setIcon(L.divIcon({ className: 'city', iconSize: [0, 0], html })); }
     if (!map.hasLayer(m)) m.addTo(map);
   });
+  updatePlaceLabels();
 }
 map.on('zoomend', updateCities);
+map.on('moveend', updatePlaceLabels);
+
+// Yakın zoomda ilçe/kasaba adları (GeoNames). Büyükten küçüğe, birbirine çok yakın olanlar atlanır.
+function updatePlaceLabels() {
+  const z = map.getZoom();
+  if (!PLACES || BASES[baseIdx].labels || z < 7) { if (placeKey) { placeLabels.clearLayers(); placeKey = ''; } return; }
+  const b = map.getBounds().pad(0.1), minPop = z >= 10 ? 0 : z >= 9 ? 8000 : z >= 8 ? 25000 : 80000;
+  const key = z + ':' + b.toBBoxString();
+  if (key === placeKey) return;
+  placeKey = key;
+  const taken = [], out = [];
+  for (const c of CITIES) if (b.contains([c[1], c[2]])) taken.push(map.latLngToContainerPoint([c[1], c[2]]));
+  for (const p of PLACES) {          // PLACES nüfusa göre sıralı
+    if (p[3] < minPop) break;
+    if (!b.contains([p[1], p[2]])) continue;
+    const pt = map.latLngToContainerPoint([p[1], p[2]]);
+    if (taken.some((q) => Math.abs(q.x - pt.x) < 70 && Math.abs(q.y - pt.y) < 30)) continue;
+    taken.push(pt); out.push(p);
+    if (out.length >= 60) break;
+  }
+  placeLabels.clearLayers();
+  for (const p of out) {
+    L.marker([p[1], p[2]], { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'city place', iconSize: [0, 0], html: `<div class="nm"><small>${p[0]}</small></div>` }) })
+      .addTo(placeLabels);
+  }
+}
 
 // ═══════════════ NOKTA TAHMİNİ ═══════════════
 let marker = null, point = null;
 // Yer adı: dış servis yok. places.json (GeoNames, CC BY 4.0) varsa ondan, yoksa şehir listesinden en yakın yer.
-let PLACES = null;
-fetch('places.json').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) PLACES = d; }).catch(() => {});
+fetch('places.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d) return;
+  PLACES = d; map.attributionControl.addAttribution('Yer adları: GeoNames (CC BY 4.0)'); updatePlaceLabels();
+}).catch(() => {});
 function km(a, b, c, d) {
   const r = Math.PI / 180, x = (d - b) * r * Math.cos(((a + c) / 2) * r), y = (c - a) * r;
   return Math.hypot(x, y) * 6371;
 }
 async function placeName(lat, lon) {
   let best = '', bd = 1e9;
+  // Yakında büyük şehir varsa onun Türkçe adı (ör. "İstanbul")
+  for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < 15 && d < bd) { bd = d; best = n; } }
+  if (best) return best;
   if (PLACES) {
     // [ad, enlem, boylam, nüfus] — büyük yerlere hafif öncelik
     for (const [n, la, lo, pop] of PLACES) {
@@ -768,7 +817,19 @@ function locate() {
 }
 $('locBtn').onclick = locate;
 
-new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('sheet').offsetHeight + 'px')).observe($('sheet'));
+new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('sheet').offsetHeight + 'px')).observe($('sheet'), { box: 'border-box' });
+
+// ═══════════════ HAKKINDA / LİSANSLAR / GİZLİLİK ═══════════════
+function openUrl(u) { window.open(u, '_blank', 'noopener'); }
+$('infoBtn').onclick = () => {
+  $('consentBtn').style.display = window.WX_ADS && WX_ADS.privacyRequired ? '' : 'none';
+  $('about').classList.add('show');
+};
+$('aboutClose').onclick = () => $('about').classList.remove('show');
+$('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
+$('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');
+$('consentBtn').onclick = () => window.WX_ADS && WX_ADS.showPrivacyOptions && WX_ADS.showPrivacyOptions();
+$('appVer').textContent = 'Sürüm 1.0.0';
 
 // ═══════════════ BAŞLAT ═══════════════
 resetParticles();

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b3a5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Radar</title>
+<title>Hava Radarı</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -34,7 +34,7 @@
     display:none; font-size:12px; text-align:center; }
   #toast { position:absolute; top:110px; left:50%; transform:translateX(-50%); z-index:1001; display:none; font-size:13px; }
 
-  .bottom { position:absolute; left:0; right:0; bottom:0; z-index:1000; background:var(--panel);
+  .bottom { position:absolute; left:0; right:0; bottom:var(--ad-off,0px); z-index:1000; background:var(--panel);
     border-radius:16px 16px 0 0; padding:10px 12px calc(max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) + 10px);
     box-shadow:0 -2px 14px rgba(0,0,0,.45); }
   .tabs { display:flex; gap:5px; margin-bottom:8px; }
@@ -86,7 +86,7 @@
   .h.sel { outline:2px solid var(--accent); background:#1d6a9c; }
 
   #wind { position:absolute; left:0; top:0; z-index:450; pointer-events:none; }
-  .leaflet-control-attribution { font-size:9px; margin-bottom:var(--bh,0) !important; background:rgba(255,255,255,.6) !important; }
+  .leaflet-control-attribution { font-size:9px; margin-bottom:calc(var(--bh,0px) + var(--ad-off,0px)) !important; background:rgba(255,255,255,.6) !important; }
   .city { pointer-events:none; }
   .city div { display:inline-flex; flex-direction:column; align-items:center; transform:translate(-50%,-100%);
     font-size:13px; font-weight:800; color:#fff; white-space:nowrap; line-height:1.1;
@@ -98,6 +98,29 @@
   .city .nm { transform:translate(-50%,-100%); }
   .city .t-cold { color:#93c5fd; }
   .city .t-warm { color:#fde68a; }
+  .city.place div small { font-size:10px; font-weight:600; color:#dbe7f2; }
+  .city.place div::after { width:3px; height:3px; }
+
+  /* Reklam varken: alt panel reklamın üstünde; reklamın altındaki sistem çubuğu şeridi uygulama renginde */
+  #adfill { display:none; position:absolute; left:0; right:0; bottom:0; z-index:999; background:#0b2236;
+    height:calc(var(--ad-h,0px) + max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px))); }
+  html.has-ad { --ad-off:calc(var(--ad-h,0px) + max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px))); }
+  html.has-ad #adfill { display:block; }
+  html.has-ad .bottom { padding-bottom:10px; }
+  #about { position:absolute; inset:0; z-index:2000; display:none; background:rgba(3,15,26,.6); }
+  #about.show { display:block; }
+  #about .box { position:absolute; left:12px; right:12px; max-width:560px; margin:0 auto;
+    top:calc(max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) + 12px);
+    bottom:calc(max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) + var(--ad-off,0px) + 12px);
+    background:#0e3350; border-radius:14px; padding:14px 16px; overflow-y:auto; font-size:13.5px; line-height:1.5;
+    box-shadow:0 6px 30px rgba(0,0,0,.5); }
+  #about h2 { font-size:18px; margin:0 0 6px; } #about h3 { font-size:14px; margin:14px 0 4px; color:var(--accent); }
+  #about p, #about li { margin:4px 0; color:#dbe7f2; } #about ul { padding-left:18px; margin:4px 0; }
+  #about a { color:#7dd3fc; }
+  #about pre { white-space:pre-wrap; font-size:10.5px; background:rgba(0,0,0,.25); padding:8px; border-radius:8px; color:#b8cbe0; }
+  #about .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #about .row button, #about .close { width:auto; height:auto; padding:9px 14px; font-size:14px; background:var(--chip); }
+  #about .close { position:sticky; top:0; float:right; background:var(--accent); color:#0b2236; font-weight:800; }
 </style>
 </head>
 <body>
@@ -108,6 +131,7 @@
   <button id="locBtn" title="Konumum">📍</button>
   <div id="stamp" class="chip">Yükleniyor…</div>
   <button id="layerBtn" title="Harita türü">🗺️</button>
+  <button id="infoBtn" title="Hakkında">ℹ️</button>
 </div>
 <div class="side">
   <button id="tCloud" class="on" title="Bulutlar">☁️</button>
@@ -116,6 +140,7 @@
   <button id="tTemp" class="on" title="Şehir sıcaklıkları">🌡️</button>
 </div>
 <div id="status" class="chip"></div>
+<div id="adfill"></div>
 <div id="toast" class="chip"></div>
 
 <div class="bottom" id="sheet">
@@ -144,8 +169,57 @@
   </div>
 </div>
 
+<div id="about" role="dialog" aria-label="Hakkında"><div class="box">
+  <button class="close" id="aboutClose">Kapat</button>
+  <h2>Hava Radarı</h2>
+  <p>Bulut, yağmur, kar ve rüzgar tahminini 4 gün boyunca saat saat harita üzerinde gösterir. <span id="appVer"></span></p>
+  <p>Tahminler bilgilendirme amaçlıdır; hatalı olabilir. Can ve mal güvenliğini ilgilendiren kararlarda resmi uyarıları
+     (ör. Meteoroloji Genel Müdürlüğü) esas alın.</p>
+  <div class="row">
+    <button id="privacyBtn">Gizlilik politikası</button>
+    <button id="consentBtn" style="display:none">Reklam gizlilik seçenekleri</button>
+  </div>
+
+  <h3>Veri kaynakları</h3>
+  <ul>
+    <li><b>Hava tahmini:</b> NOAA GFS (ABD Ulusal Okyanus ve Atmosfer Dairesi). ABD kamu malı veridir; bu uygulama
+      tarafından işlenerek gösterilir. NOAA bu uygulamayı desteklemez veya onaylamaz.</li>
+    <li><b>Uydu ve gece haritası:</b> NASA Worldview / GIBS (ESDIS) — Blue Marble ve VIIRS Black Marble görüntüleri.
+      NASA bu uygulamayı desteklemez veya onaylamaz.</li>
+    <li><b>Ülke sınırları:</b> Natural Earth (naturalearthdata.com), kamu malı.</li>
+    <li><b>Yer adları:</b> <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>,
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> lisansıyla;
+      uygulama için ayıklanıp küçültülmüştür.</li>
+  </ul>
+
+  <h3>Yazılım lisansları</h3>
+  <p><b>Leaflet</b> 1.9.4 — BSD 2-Clause</p>
+  <pre>Copyright (c) 2010-2023, Volodymyr Agafonkin
+Copyright (c) 2010-2011, CloudMade
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+   disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+  <p><b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT ·
+     <b>AndroidX</b> — Apache 2.0 · <b>Google Mobile Ads SDK</b> ve <b>User Messaging Platform</b> — Google koşulları.
+     Hava simgeleri cihazın kendi emoji yazı tipinden gelir.</p>
+</div></div>
+
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="ads.js"></script>
 </body>
 </html>

@@ -6,3 +6,9 @@ out/
 *.aab
 __pycache__/
 .claude/
+
+# imza anahtarı
+radar-mobile/imza/
+*.jks
+*.keystore
+keystore.properties

@@ -1,4 +1,4 @@
-package app.havaradari.mobil;
+package io.github.meak60.havaradari;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

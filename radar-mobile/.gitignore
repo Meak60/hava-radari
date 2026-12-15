@@ -8,3 +8,9 @@ ios/App/CapApp-SPM/symlinks/
 
 # yerel deneme verisi APK içine girmesin
 ../radar-app/gfs/
+
+# İMZA ANAHTARI — asla Git'e/GitHub'a girmez
+imza/
+android/keystore.properties
+*.jks
+*.keystore

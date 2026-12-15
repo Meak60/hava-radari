@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+def admobAppId() {
+    def cfg = rootProject.file('../../radar-app/config.js').text
+    def m = cfg =~ /androidAppId:\s*'([^']+)'/
+    if (!m.find()) throw new GradleException("radar-app/config.js içinde androidAppId bulunamadı")
+    return m.group(1)
+}
+
+// Yükleme (upload) imza anahtarı: android/keystore.properties (Git'e girmez)
+def ksFile = rootProject.file('keystore.properties')
+def ks = new Properties()
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
@@ -8,13 +20,15 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.havaradari.mobil"
+    namespace = "io.github.meak60.havaradari"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.havaradari.mobil"
+        applicationId "io.github.meak60.havaradari"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
+        // AdMob uygulama kimliği radar-app/config.js içinden okunur (tek yer)
+        manifestPlaceholders = [admobAppId: admobAppId()]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +36,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (ksFile.exists()) {
+            release {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            if (ksFile.exists()) signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

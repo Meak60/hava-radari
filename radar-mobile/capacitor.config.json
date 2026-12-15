@@ -1,5 +1,5 @@
 {
-  "appId": "app.havaradari.mobil",
+  "appId": "io.github.meak60.havaradari",
   "appName": "Hava Radarı",
   "webDir": "../radar-app",
   "backgroundColor": "#0b2236",
