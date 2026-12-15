@@ -1,10 +1,12 @@
-# NOAA GFS → Hava Radarı veri dosyaları → Cloudflare Pages
+# NOAA GFS → Hava Radarı veri dosyaları
 # Günde 4 kez, yeni GFS model çalıştırması yayınlandıktan sonra çalışır.
-# Gerekli GitHub "Secrets" (Settings → Secrets and variables → Actions):
-#   CLOUDFLARE_API_TOKEN   → izin: Account / Cloudflare Pages / Edit
-#   CLOUDFLARE_ACCOUNT_ID
+# Yayın: GitHub Pages (Settings → Pages → Source: "GitHub Actions").
+#   Adres: https://<kullanıcı>.github.io/<depo>/gfs/
+# İsteğe bağlı yedek yayın: Cloudflare Pages (kendi alan adı bağlanınca asıl yayın olabilir).
+#   Secrets: CLOUDFLARE_API_TOKEN (Account / Cloudflare Pages / Edit), CLOUDFLARE_ACCOUNT_ID
+#   Bu ikisi yoksa ya da hata verirse GitHub Pages yayını yine yapılır.
 # İsteğe bağlı "Variables":
-#   DATA_PUBLIC_URL        → ör. https://hava-radari.pages.dev/gfs/  (doluysa, veri zaten güncelse boşuna çalışmaz)
+#   DATA_PUBLIC_URL → yayındaki verinin adresi (boşsa GitHub Pages adresi kullanılır)
 name: GFS verisi
 
 on:
@@ -22,10 +24,18 @@ concurrency:
 env:
   PROJECT: hava-radari
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -39,17 +49,40 @@ jobs:
       - name: Yayındaki çalıştırma
         id: cur
         run: |
+          URL="${{ vars.DATA_PUBLIC_URL }}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          [ -n "$URL" ] || URL="https://${OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/gfs/"
           RUN=""
-          if [ -n "${{ vars.DATA_PUBLIC_URL }}" ]; then
-            RUN=$(curl -fsS "${{ vars.DATA_PUBLIC_URL }}latest.json" | python -c "import sys,json; print(json.load(sys.stdin)['run'])" || true)
+          # elle başlatılınca ya da program değişince her zaman yeniden üret
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            RUN=$(curl -fsS "${URL}latest.json" | python -c "import sys,json; print(json.load(sys.stdin)['run'])" || true)
           fi
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
 
       - name: GFS dosyalarını üret
         run: python gfs-pipeline/gfs_build.py --out site/gfs --hours 120 --workers 12 --keep 1 --skip-if-run "${{ steps.cur.outputs.run }}"
 
-      - name: Cloudflare Pages'e yükle
+      - name: Site dosyaları
         if: hashFiles('site/gfs/latest.json') != ''
+        run: |
+          cp gfs-pipeline/_headers site/_headers
+          touch site/.nojekyll
+          echo '<!doctype html><meta charset="utf-8"><title>Hava Radarı verisi</title><p>Hava Radarı tahmin verisi (NOAA GFS).</p>' > site/index.html
+
+      - name: GitHub Pages paketi
+        if: hashFiles('site/gfs/latest.json') != ''
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: GitHub Pages'e yayınla
+        id: deploy
+        if: hashFiles('site/gfs/latest.json') != ''
+        uses: actions/deploy-pages@v4
+
+      - name: Cloudflare Pages'e yükle (yedek)
+        if: hashFiles('site/gfs/latest.json') != ''
+        continue-on-error: true
         env:
           RAW_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           RAW_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -59,23 +92,22 @@ jobs:
           T="$(printf '%s' "$RAW_TOKEN" | grep -oE 'cfut_[A-Za-z0-9_-]+' | head -n 1)"
           [ -n "$T" ] || T="$(printf '%s' "$RAW_TOKEN" | sed 's/Bearer//g' | grep -oE '[A-Za-z0-9_-]{30,}' | tail -n 1)"
           export CLOUDFLARE_API_TOKEN="$T"
+          if [ -z "$RAW_TOKEN" ]; then echo "Cloudflare anahtarı yok, yedek yayın atlandı"; exit 0; fi
           if [ "${T#cfut_}" = "$T" ] && [ ${#T} -lt 40 ]; then echo "::warning::CLOUDFLARE_API_TOKEN bir Cloudflare anahtarına benzemiyor (uzunluk ${#T}); cfut_ ile başlayan anahtarı girin."; fi
           export CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$RAW_ACCOUNT" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{32}' | head -n 1)"
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::CLOUDFLARE_ACCOUNT_ID içinde 32 karakterlik hesap numarası bulunamadı (Cloudflare adres çubuğundaki dash.cloudflare.com/ sonrası kısım)."
-            exit 1
+            echo "::warning::CLOUDFLARE_ACCOUNT_ID içinde 32 karakterlik hesap numarası bulunamadı; Cloudflare yedek yayını atlandı."
+            exit 0
           fi
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN boş"; exit 1; fi
-          cp gfs-pipeline/_headers site/_headers
-          echo '<!doctype html><meta charset="utf-8"><title>Hava Radarı verisi</title><p>Hava Radarı tahmin verisi (NOAA GFS).</p>' > site/index.html
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN boş"; exit 0; fi
           # hata olursa Cloudflare mesajını özet olarak göster
-          report() { grep -E "ERROR|✘|code:|Authentication|permission|not found|exists" "$1" | sed 's/\x1b\[[0-9;]*m//g' | head -n 8 | while read -r l; do echo "::error::$l"; done; }
+          report() { grep -E "ERROR|✘|code:|Authentication|permission|not found|exists" "$1" | sed 's/\x1b\[[0-9;]*m//g' | head -n 8 | while read -r l; do echo "::warning::$l"; done; }
           # proje yoksa bir kez oluştur (varsa hata verir, yok sayılır)
           if ! npx --yes wrangler@4 pages project create "$PROJECT" --production-branch main > create.log 2>&1; then
             cat create.log
             grep -qiE "already exists|8000002" create.log || { echo "::warning::Proje oluşturulamadı"; report create.log; }
           fi
           if ! npx --yes wrangler@4 pages deploy site --project-name "$PROJECT" --branch main --commit-dirty=true > deploy.log 2>&1; then
-            cat deploy.log; report deploy.log; exit 1
+            cat deploy.log; report deploy.log; echo '::warning::Cloudflare yedek yayını başarısız (GitHub Pages yayını etkilenmez)'; exit 0
           fi
           cat deploy.log
