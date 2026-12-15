@@ -59,7 +59,7 @@ jobs:
           T="$(printf '%s' "$RAW_TOKEN" | grep -oE 'cfut_[A-Za-z0-9_-]+' | head -n 1)"
           [ -n "$T" ] || T="$(printf '%s' "$RAW_TOKEN" | sed 's/Bearer//g' | grep -oE '[A-Za-z0-9_-]{30,}' | tail -n 1)"
           export CLOUDFLARE_API_TOKEN="$T"
-          echo "Anahtar biçimi: uzunluk=${#RAW_TOKEN} → ${#T}, cfut_ ile başlıyor: $([ "${T#cfut_}" != "$T" ] && echo evet || echo hayır)"
+          echo "::notice::Anahtar biçimi: uzunluk=${#RAW_TOKEN} → ${#T}, cfut_ ile başlıyor: $([ "${T#cfut_}" != "$T" ] && echo evet || echo hayır)"
           export CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$RAW_ACCOUNT" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{32}' | head -n 1)"
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::CLOUDFLARE_ACCOUNT_ID içinde 32 karakterlik hesap numarası bulunamadı (Cloudflare adres çubuğundaki dash.cloudflare.com/ sonrası kısım)."
