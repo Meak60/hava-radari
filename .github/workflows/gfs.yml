@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "15 4,10,16,22 * * *"   # GFS 00/06/12/18Z çalıştırmaları ~4 saat sonra hazır olur
   workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [".github/workflows/gfs.yml", "gfs-pipeline/**"]
 
 concurrency:
   group: gfs
@@ -24,9 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -48,9 +51,17 @@ jobs:
       - name: Cloudflare Pages'e yükle
         if: hashFiles('site/gfs/latest.json') != ''
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAW_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RAW_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          # yapıştırırken gelen boşluk, satır sonu ya da adres parçalarını temizle
+          export CLOUDFLARE_API_TOKEN="$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]')"
+          export CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$RAW_ACCOUNT" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{32}' | head -n 1)"
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID içinde 32 karakterlik hesap numarası bulunamadı (Cloudflare adres çubuğundaki dash.cloudflare.com/ sonrası kısım)."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN boş"; exit 1; fi
           cp gfs-pipeline/_headers site/_headers
           echo '<!doctype html><meta charset="utf-8"><title>Hava Radarı verisi</title><p>Hava Radarı tahmin verisi (NOAA GFS).</p>' > site/index.html
           # proje yoksa bir kez oluştur (varsa hata verir, yok sayılır)
