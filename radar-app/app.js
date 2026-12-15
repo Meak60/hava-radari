@@ -15,13 +15,19 @@ map.createPane('labels').style.zIndex = 640;
 map.getPane('labels').style.pointerEvents = 'none';
 map.attributionControl.addAttribution('Tahmin: NOAA GFS');
 
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-const BASES = [
-  { name: 'Uydu', layer: L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 17, attribution: '© Esri' }), labels: true },
-  { name: 'Koyu', layer: L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, attribution: '© Esri' }), labels: true },
-  { name: 'Sokak', layer: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, attribution: '© OpenStreetMap' }), labels: false },
+// Altlık harita. Varsayılan: NASA GIBS (ücretsiz, anahtarsız, ticari kullanım serbest — NASA'nın
+// ürünü desteklediği izlenimi verilmeden). config.js'te Esri anahtarı varsa daha ayrıntılı Esri görüntüsü kullanılır.
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
+const ESRI_KEY = window.WX_ESRI_KEY || '';
+const ESRI = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/';
+const BASES = ESRI_KEY ? [
+  { name: 'Uydu', layer: L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY, { maxNativeZoom: 17, attribution: 'Harita © Esri' }), labels: true },
+  { name: 'Gece', layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS' }), labels: true },
+] : [
+  { name: 'Uydu', layer: L.tileLayer(GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default/2004-08-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS (ESDIS)' }), labels: false },
+  { name: 'Gece', layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS (ESDIS)' }), labels: false },
 ];
-const labelLayer = L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+const labelLayer = L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY,
   { pane: 'labels', maxNativeZoom: 13, opacity: 0.9 });
 let baseIdx = 0;
 function setBase(i) {
@@ -30,7 +36,7 @@ function setBase(i) {
   BASES[i].layer.addTo(map).bringToBack();
   if (BASES[i].labels) labelLayer.addTo(map); else map.removeLayer(labelLayer);
 }
-BASES[0].layer.addTo(map); labelLayer.addTo(map);
+BASES[0].layer.addTo(map); if (BASES[0].labels) labelLayer.addTo(map);
 $('layerBtn').onclick = () => { setBase((baseIdx + 1) % BASES.length); toast('Harita: ' + BASES[baseIdx].name, 1200); };
 
 function toast(msg, ms = 2500) {
@@ -68,7 +74,10 @@ function curHours() {
 const hourOf = () => Math.floor(curHours()) % 24;
 
 // Gün sekmeleri
-const TABS = [{ k: 'obs', label: 'Güncel' }, ...Array.from({ length: DAYS }, (_, d) => ({
+// Güncel (RainViewer radarı + EUMETSAT uydu) ücretsiz koşullarında ticari kullanıma kapalı;
+// config.js'te WX_OBS = true yapılırsa (kişisel kullanım ya da lisans alındığında) görünür.
+const OBS = window.WX_OBS === true;
+const TABS = [...(OBS ? [{ k: 'obs', label: 'Güncel' }] : []), ...Array.from({ length: DAYS }, (_, d) => ({
   k: d, label: d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : dayDate(d).toLocaleDateString('tr-TR', { weekday: 'short' }),
 }))];
 $('days').innerHTML = TABS.map((t) => `<button class="tab${t.k === 'obs' ? ' obs' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
@@ -602,7 +611,7 @@ function frame() {
   wctx.fillRect(0, 0, s.x, s.y);
   wctx.globalCompositeOperation = 'source-over';
   wctx.lineWidth = 1.2; wctx.lineCap = 'round';
-  wctx.strokeStyle = baseIdx === 2 ? 'rgba(55,65,81,0.7)' : 'rgba(220,224,230,0.6)';
+  wctx.strokeStyle = 'rgba(220,224,230,0.6)';
   wctx.beginPath();
   for (const p of particles) {
     const w = windAt(p.x, p.y);
@@ -664,11 +673,15 @@ function updateCities() {
   const z = map.getZoom(), ms = msOf(Math.round(curHours())), g = meta && grids.get(Math.round(hIdx(ms)));
   CITIES.forEach((c, i) => {
     const m = cityMarkers[i];
-    const visible = show.temp && g && (c[3] === 0 ? true : c[3] === 1 ? z >= 5 : z >= 6.5);
+    // şehir adları her zaman (altlık haritada yazı yok), sıcaklık ve simge "Şehir sıcaklıkları" açıkken
+    const visible = c[3] === 0 ? true : c[3] === 1 ? z >= 5 : z >= 6.5;
     if (!visible) { if (map.hasLayer(m)) map.removeLayer(m); return; }
-    const v = sampleAt(g, c[1], c[2]), tmp = Math.round(v[5]);
-    const cls = tmp <= 0 ? 't-cold' : tmp >= 25 ? 't-warm' : '';
-    const html = `<div class="${cls}"><span>${wmo(wxCode(v[0], v[1], v[2]), isDay(c[1], c[2], ms))[0]}</span>${tmp}°</div>`;
+    let html = `<div class="nm"><small>${c[0]}</small></div>`;
+    if (show.temp && g) {
+      const v = sampleAt(g, c[1], c[2]), tmp = Math.round(v[5]);
+      const cls = tmp <= 0 ? 't-cold' : tmp >= 25 ? 't-warm' : '';
+      html = `<div class="${cls}"><b><span>${wmo(wxCode(v[0], v[1], v[2]), isDay(c[1], c[2], ms))[0]}</span>${tmp}°</b><small>${c[0]}</small></div>`;
+    }
     if (m._html !== html) { m._html = html; m.setIcon(L.divIcon({ className: 'city', iconSize: [0, 0], html })); }
     if (!map.hasLayer(m)) m.addTo(map);
   });
@@ -677,12 +690,26 @@ map.on('zoomend', updateCities);
 
 // ═══════════════ NOKTA TAHMİNİ ═══════════════
 let marker = null, point = null;
+// Yer adı: dış servis yok. places.json (GeoNames, CC BY 4.0) varsa ondan, yoksa şehir listesinden en yakın yer.
+let PLACES = null;
+fetch('places.json').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) PLACES = d; }).catch(() => {});
+function km(a, b, c, d) {
+  const r = Math.PI / 180, x = (d - b) * r * Math.cos(((a + c) / 2) * r), y = (c - a) * r;
+  return Math.hypot(x, y) * 6371;
+}
 async function placeName(lat, lon) {
-  try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=tr&lat=${lat}&lon=${lon}`);
-    const a = (await r.json()).address || {};
-    return a.city || a.town || a.province || a.county || a.state || a.country || '';
-  } catch { return ''; }
+  let best = '', bd = 1e9;
+  if (PLACES) {
+    // [ad, enlem, boylam, nüfus] — büyük yerlere hafif öncelik
+    for (const [n, la, lo, pop] of PLACES) {
+      if (Math.abs(la - lat) > 1 || Math.abs(lo - lon) > 1.5) continue;
+      const d = km(lat, lon, la, lo) / (1 + Math.log10(1 + pop / 20000) * 0.4);
+      if (d < bd) { bd = d; best = n; }
+    }
+    if (best && bd < 40) return best;
+  }
+  for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < bd) { bd = d; best = n; } }
+  return bd < 60 ? best + ' yakını' : '';
 }
 function updateNow() {
   if (!point || !meta) return;
@@ -747,10 +774,9 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('s
 resetParticles();
 selectTab(0);
 loadMeta();
-loadObs();
+if (OBS) { loadObs(); setInterval(loadObs, 5 * 60 * 1000); }
 locate();
 setInterval(loadMeta, 15 * 60 * 1000);
-setInterval(loadObs, 5 * 60 * 1000);
 
 // Telefon uygulaması (Capacitor) içinde dosyalar zaten cihazda; service worker sadece web sürümünde
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) {

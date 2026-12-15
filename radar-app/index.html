@@ -88,10 +88,14 @@
   #wind { position:absolute; left:0; top:0; z-index:450; pointer-events:none; }
   .leaflet-control-attribution { font-size:9px; margin-bottom:var(--bh,0) !important; background:rgba(255,255,255,.6) !important; }
   .city { pointer-events:none; }
-  .city div { display:inline-flex; align-items:center; gap:1px; transform:translate(-50%,-115%);
-    font-size:13px; font-weight:800; color:#fff; white-space:nowrap;
+  .city div { display:inline-flex; flex-direction:column; align-items:center; transform:translate(-50%,-100%);
+    font-size:13px; font-weight:800; color:#fff; white-space:nowrap; line-height:1.1;
     text-shadow:0 0 3px #000, 0 0 6px rgba(0,0,0,.7); }
+  .city div b { display:inline-flex; align-items:center; gap:1px; }
   .city div span { font-size:15px; }
+  .city div small { font-size:10.5px; font-weight:700; color:#e5edf5; }
+  .city div::after { content:''; width:4px; height:4px; margin-top:2px; border-radius:50%; background:#fff; box-shadow:0 0 2px #000; }
+  .city .nm { transform:translate(-50%,-100%); }
   .city .t-cold { color:#93c5fd; }
   .city .t-warm { color:#fde68a; }
 </style>
