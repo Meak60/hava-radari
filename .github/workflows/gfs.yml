@@ -1,0 +1,59 @@
+# NOAA GFS → Hava Radarı veri dosyaları
+# Günde 4 kez yeni model çalıştırması yayınlandıktan sonra çalışır, dosyaları Cloudflare R2'ye yükler.
+# Gerekli GitHub "Secrets" (Settings → Secrets and variables → Actions):
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+# Gerekli "Variables":
+#   DATA_PUBLIC_URL  → kovanın herkese açık adresi + /gfs/  (ör. https://veri.ornek.com/gfs/)
+name: GFS verisi
+
+on:
+  schedule:
+    - cron: "15 4,10,16,22 * * *"   # GFS 00/06/12/18Z çalıştırmaları ~4 saat sonra hazır olur
+  workflow_dispatch: {}
+
+concurrency:
+  group: gfs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kütüphaneler
+        run: pip install -r gfs-pipeline/requirements.txt
+
+      - name: Yayındaki çalıştırma
+        id: cur
+        run: |
+          RUN=$(curl -fsS "${{ vars.DATA_PUBLIC_URL }}latest.json" | python -c "import sys,json; print(json.load(sys.stdin)['run'])" || true)
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
+      - name: GFS dosyalarını üret
+        run: python gfs-pipeline/gfs_build.py --out out --hours 120 --workers 12 --skip-if-run "${{ steps.cur.outputs.run }}"
+
+      - name: R2'ye yükle
+        if: hashFiles('out/latest.json') != ''
+        run: |
+          RUN=$(python -c "import json; print(json.load(open('out/latest.json'))['path'].rstrip('/'))")
+          aws s3 cp "out/$RUN" "s3://$BUCKET/gfs/$RUN" --recursive --endpoint-url "$R2" \
+            --content-type image/webp --cache-control "public, max-age=604800, immutable"
+          # latest.json en son yüklenir: uygulamalar yarım veri görmez
+          aws s3 cp out/latest.json "s3://$BUCKET/gfs/latest.json" --endpoint-url "$R2" \
+            --content-type application/json --cache-control "no-cache"
+          # en yeni 2 çalıştırma dışındakileri sil
+          for OLD in $(aws s3 ls "s3://$BUCKET/gfs/" --endpoint-url "$R2" | awk '/PRE [0-9]+\//{print $2}' | sort | head -n -2); do
+            aws s3 rm "s3://$BUCKET/gfs/$OLD" --recursive --endpoint-url "$R2"
+          done

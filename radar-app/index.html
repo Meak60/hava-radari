@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root { --bar:#0b3a5b; --panel:rgba(11,58,91,.94); --chip:#145079; --text:#f1f5f9; --muted:#a5c3d9; --accent:#f5c518; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:#0b2236; color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  #map { position:absolute; inset:0; background:#0b2236; }
+  button { pointer-events:auto; background:var(--panel); color:var(--text); border:0; border-radius:10px;
+    width:42px; height:42px; font-size:19px; box-shadow:0 2px 8px rgba(0,0,0,.35); cursor:pointer; }
+  button:active { transform:scale(.95); }
+  .chip { pointer-events:auto; background:var(--panel); border-radius:10px; padding:8px 12px; font-size:14px;
+    box-shadow:0 2px 8px rgba(0,0,0,.35); }
+
+  .top { position:absolute; top:calc(max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) + 10px); left:10px; right:10px; z-index:1000;
+    display:flex; gap:8px; align-items:center; pointer-events:none; }
+  #stamp { flex:1; text-align:center; font-weight:700; }
+  .side { position:absolute; right:10px; top:calc(max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) + 64px); z-index:1000;
+    display:flex; flex-direction:column; gap:8px; }
+  .side button { opacity:.55; }
+  .side button.on { opacity:1; box-shadow:0 0 0 2px var(--accent), 0 2px 8px rgba(0,0,0,.35); }
+  #status { position:absolute; top:calc(max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) + 62px); left:10px; right:60px; z-index:1001;
+    display:none; font-size:12px; text-align:center; }
+  #toast { position:absolute; top:110px; left:50%; transform:translateX(-50%); z-index:1001; display:none; font-size:13px; }
+
+  .bottom { position:absolute; left:0; right:0; bottom:0; z-index:1000; background:var(--panel);
+    border-radius:16px 16px 0 0; padding:10px 12px calc(max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) + 10px);
+    box-shadow:0 -2px 14px rgba(0,0,0,.45); }
+  .tabs { display:flex; gap:5px; margin-bottom:8px; }
+  .tab { flex:1; width:auto; height:32px; font-size:12px; border-radius:8px; background:var(--chip); box-shadow:none; padding:0 2px; }
+  .tab.on { background:var(--accent); color:#0b2236; font-weight:800; }
+  .tab.obs { flex:1.2; }
+  .controls { display:flex; gap:6px; align-items:center; }
+  .controls button { width:38px; height:36px; font-size:15px; box-shadow:none; background:var(--chip); font-weight:700; }
+  #playBtn { width:46px; height:46px; border-radius:50%; background:var(--accent); color:#0b2236; font-size:18px; }
+  #timeLbl { flex:1; text-align:center; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #timeLbl small { display:block; font-size:11px; font-weight:600; color:var(--muted); }
+
+  .sl { position:relative; margin:22px 0 0; }
+  #slider { -webkit-appearance:none; appearance:none; width:100%; height:26px; background:transparent; margin:0; display:block; }
+  #slider::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:#2c6a96; }
+  #slider::-moz-range-track { height:6px; border-radius:3px; background:#2c6a96; }
+  #slider::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; margin-top:-8px;
+    background:#fff; border:3px solid var(--accent); }
+  #slider::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
+  #bubble { position:absolute; top:-22px; transform:translateX(-50%); background:var(--accent); color:#0b2236;
+    font-size:11px; font-weight:800; padding:1px 6px; border-radius:6px; pointer-events:none; white-space:nowrap;
+    font-variant-numeric:tabular-nums; }
+  #ticks { position:relative; height:24px; margin-top:-4px; }
+  #ticks i { position:absolute; top:0; width:1px; background:#5b8fb5; transform:translateX(-50%); }
+  #ticks i.maj { height:7px; background:#dbeafe; }
+  #ticks i.min { height:4px; }
+  #ticks span { position:absolute; top:8px; transform:translateX(-50%); font-size:9px; color:var(--muted);
+    font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
+  #ticks span.on { color:var(--accent); font-weight:800; }
+
+  .legend { display:flex; gap:10px; margin-top:4px; font-size:11px; color:var(--muted); align-items:center; }
+  .lg { flex:1; display:flex; flex-direction:column; gap:2px; }
+  .bar { height:7px; border-radius:4px; }
+  .bar.cloud { background:linear-gradient(90deg,rgba(255,255,255,.15),#cbd5e1,#f8fafc); }
+  .bar.rain { background:linear-gradient(90deg,#7dd3fc,#38bdf8,#2563eb,#1e3a8a); }
+  .bar.snow { background:linear-gradient(90deg,#fbcfe8,#f472b6,#db2777,#831843); }
+
+  #fc { margin-top:8px; display:none; }
+  #fc.show { display:block; }
+  #fcHead { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; gap:8px; }
+  #fcPlace { font-weight:700; font-size:15px; }
+  #fcNow { font-size:13px; color:var(--muted); text-align:right; }
+  #hours { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  #hours::-webkit-scrollbar { display:none; }
+  .h { flex:0 0 54px; background:var(--chip); border-radius:10px; padding:5px 3px; text-align:center; font-size:11px; cursor:pointer; }
+  .h b { display:block; font-size:15px; margin:1px 0; }
+  .h .ic { font-size:19px; }
+  .h .p { color:#7dd3fc; }
+  .h.sel { outline:2px solid var(--accent); background:#1d6a9c; }
+
+  #wind { position:absolute; left:0; top:0; z-index:450; pointer-events:none; }
+  .leaflet-control-attribution { font-size:9px; margin-bottom:var(--bh,0) !important; background:rgba(255,255,255,.6) !important; }
+  .city { pointer-events:none; }
+  .city div { display:inline-flex; align-items:center; gap:1px; transform:translate(-50%,-115%);
+    font-size:13px; font-weight:800; color:#fff; white-space:nowrap;
+    text-shadow:0 0 3px #000, 0 0 6px rgba(0,0,0,.7); }
+  .city div span { font-size:15px; }
+  .city .t-cold { color:#93c5fd; }
+  .city .t-warm { color:#fde68a; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<canvas id="wind"></canvas>
+
+<div class="top">
+  <button id="locBtn" title="Konumum">📍</button>
+  <div id="stamp" class="chip">Yükleniyor…</div>
+  <button id="layerBtn" title="Harita türü">🗺️</button>
+</div>
+<div class="side">
+  <button id="tCloud" class="on" title="Bulutlar">☁️</button>
+  <button id="tRain" class="on" title="Yağış">💧</button>
+  <button id="tWind" class="on" title="Rüzgar">🌬️</button>
+  <button id="tTemp" class="on" title="Şehir sıcaklıkları">🌡️</button>
+</div>
+<div id="status" class="chip"></div>
+<div id="toast" class="chip"></div>
+
+<div class="bottom" id="sheet">
+  <div class="tabs" id="days"></div>
+  <div class="controls">
+    <button id="playBtn" title="Oynat / Durdur">▶</button>
+    <button id="prevH" title="1 saat geri">«</button>
+    <button id="prevM" title="Geri">‹</button>
+    <div id="timeLbl">--:--</div>
+    <button id="nextM" title="İleri">›</button>
+    <button id="nextH" title="1 saat ileri">»</button>
+  </div>
+  <div class="sl">
+    <div id="bubble">--:--</div>
+    <input id="slider" type="range" min="0" max="1435" step="5" value="0">
+    <div id="ticks"></div>
+  </div>
+  <div class="legend">
+    <div class="lg"><div class="bar cloud"></div><div>Bulut</div></div>
+    <div class="lg"><div class="bar rain"></div><div>Yağmur</div></div>
+    <div class="lg"><div class="bar snow"></div><div>Kar</div></div>
+  </div>
+  <div id="fc">
+    <div id="fcHead"><span id="fcPlace"></span><span id="fcNow"></span></div>
+    <div id="hours"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

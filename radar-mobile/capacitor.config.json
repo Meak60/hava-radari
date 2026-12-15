@@ -1,0 +1,13 @@
+{
+  "appId": "app.havaradari.mobil",
+  "appName": "Hava Radarı",
+  "webDir": "../radar-app",
+  "backgroundColor": "#0b2236",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

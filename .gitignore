@@ -1,0 +1,8 @@
+# yerel deneme verisi (gfs-pipeline çıktısı)
+radar-app/gfs/
+out/
+# derleme çıktıları
+*.apk
+*.aab
+__pycache__/
+.claude/
