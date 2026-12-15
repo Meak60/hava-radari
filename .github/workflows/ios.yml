@@ -30,16 +30,23 @@ jobs:
         run: npm ci
 
       - name: Capacitor iOS eşitleme
-        run: npx cap sync ios
+        run: |
+          set +e
+          npx cap sync ios > ../sync.log 2>&1; rc=$?
+          cat ../sync.log
+          if [ $rc -ne 0 ]; then grep -v '^\s*$' ../sync.log | tail -25 | sed 's/^/::error::/'; exit $rc; fi
 
       - name: Xcode sürümü
         run: xcodebuild -version
 
       - name: Simülatör için derle (imzasız)
         run: |
+          set +e
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            CODE_SIGNING_ALLOWED=NO build > ../xcb.log 2>&1; rc=$?
+          tail -60 ../xcb.log
+          if [ $rc -ne 0 ]; then grep -E "error:|fatal" ../xcb.log | head -25 | sed 's/^/::error::/'; exit $rc; fi
           ls build/Build/Products/Debug-iphonesimulator/App.app
 
       - name: Simülatörde aç ve ekran görüntüsü al
