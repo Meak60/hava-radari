@@ -1,6 +1,6 @@
 {
-  "name": "Hava Durumu Radarı",
-  "short_name": "Radar",
+  "name": "Boran Hava Durumu",
+  "short_name": "Boran",
   "description": "Canlı yağış radarı ve 24 saatlik tahmin",
   "start_url": "./",
   "scope": "./",

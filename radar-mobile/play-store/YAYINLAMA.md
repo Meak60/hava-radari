@@ -1,4 +1,4 @@
-# Hava Radarı – Google Play'e yayınlama
+# Boran Hava Durumu – Google Play'e yayınlama
 
 Uygulama tarafında her şey hazır: imzalı paket, reklam, gizlilik onay formu, gizlilik politikası,
 lisans/atıf ekranı, mağaza metinleri ve görseller. Aşağıdakiler yalnızca **senin hesabınla** yapılabilen adımlar.
@@ -9,7 +9,7 @@ play.google.com/console → hesap aç (tek seferlik 25 $, kimlik doğrulama).
 14 gün kapalı test** zorunlu. Bu yüzden ilk yükleme "Kapalı test" kanalına yapılır.
 
 ## 2. Uygulamayı oluştur ve paketi yükle
-- Uygulama oluştur → Ad: `Hava Radarı: Yağış ve Bulut` · Dil: Türkçe · Uygulama · Ücretsiz
+- Uygulama oluştur → Ad: `Boran Hava Durumu ve Radar` · Dil: Türkçe · Uygulama · Ücretsiz
 - Test ve yayın → Test → **Kapalı test** → Yeni sürüm → `HavaRadari-1.0.0.aab` dosyasını yükle
 - "Play Uygulama İmzalama" önerisini **kabul et** (Google'ın önerdiği ayar).
 - Test kullanıcıları: 12+ Gmail adresi içeren bir liste (arkadaşlar, aile).
@@ -17,7 +17,7 @@ play.google.com/console → hesap aç (tek seferlik 25 $, kimlik doğrulama).
 
 ## 3. AdMob (gerçek reklam geliri için)
 1. admob.google.com → aynı Google hesabıyla kaydol, ödeme bilgilerini gir.
-2. Uygulamalar → Uygulama ekle → Android → "Uygulama Google Play'de mi?" → (yayınlandıysa Evet, değilse Hayır) → ad: Hava Radarı.
+2. Uygulamalar → Uygulama ekle → Android → "Uygulama Google Play'de mi?" → (yayınlandıysa Evet, değilse Hayır) → ad: Boran Hava Durumu.
 3. Reklam birimi ekle → **Banner** → ad: "Alt banner".
 4. Gizlilik ve mesajlaşma → **GDPR** mesajı oluştur (Avrupa kullanıcıları için onay formu; uygulama zaten bunu gösteriyor).
 5. Verilen iki kimliği bana yaz (ya da kendin `radar-app/config.js` içinde değiştir):

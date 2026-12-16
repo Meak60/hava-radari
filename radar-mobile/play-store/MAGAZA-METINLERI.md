@@ -1,4 +1,4 @@
-# Hava Radarı – Google Play mağaza metinleri ve form cevapları
+# Boran Hava Durumu – Google Play mağaza metinleri ve form cevapları
 
 Hepsi kopyala-yapıştır içindir. Play Console'daki alan adları parantez içinde.
 
@@ -16,7 +16,7 @@ Hepsi kopyala-yapıştır içindir. Play Console'daki alan adları parantez içi
 
 **Uygulama adı** (30 karakter):
 ```
-Hava Radarı: Yağış ve Bulut
+Boran Hava Durumu ve Radar
 ```
 
 **Kısa açıklama** (80 karakter):
@@ -26,7 +26,7 @@ Bulut, yağmur, kar ve rüzgar 4 gün boyunca saat saat, animasyonlu haritada.
 
 **Tam açıklama**:
 ```
-Hava Radarı; bulutları, yağmuru, karı ve rüzgarı harita üzerinde saat saat, animasyonlu olarak gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
+Boran Hava Durumu; bulutları, yağmuru, karı ve rüzgarı harita üzerinde saat saat, animasyonlu olarak gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
 
 ◆ 4 GÜNLÜK SAATLİK TAHMİN HARİTASI
 Bugün, yarın ve sonraki iki gün için kaydırıcıyı hareket ettirin ya da ▶ ile oynatın; bulutların ve yağış alanlarının nasıl ilerlediğini izleyin.
@@ -37,11 +37,17 @@ Yağmur maviyle, kar pembeyle gösterilir. Renk koyulaştıkça yağış şiddet
 ◆ CANLI RÜZGAR AKIŞI
 Rüzgarın yönü ve gücü haritada akan çizgilerle görünür.
 
+◆ HER SABAH YAĞIŞ BİLDİRİMİ
+Her sabah 07:30'da bulunduğunuz yer için günün planı gelir: kar ya da yağmur ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Bildirimi tek dokunuşla kapatabilirsiniz.
+
 ◆ ŞEHİR SICAKLIKLARI VE NOKTA TAHMİNİ
-Şehirlerin sıcaklığını ve hava durumunu haritada görün. Haritada herhangi bir yere dokunun: o nokta için saatlik sıcaklık, hava durumu, bulut oranı, yağış miktarı ve rüzgar bilgisi gelir.
+Üst çubukta bulunduğunuz yer (ör. Türkiye · Tokat · Erbaa) yazar. Şehirlerin sıcaklığını ve hava durumunu haritada görün. Haritada herhangi bir yere dokunun: o nokta için saatlik sıcaklık, hava durumu, bulut oranı, yağış miktarı ve rüzgar bilgisi gelir.
 
 ◆ UYDU VE GECE HARİTASI
 Uydu görüntüsü ya da gece ışıkları altlığı arasında geçiş yapın; ülke sınırları ve yer adlarıyla.
+
+◆ TELEFON VE TABLET
+Telefonda ve tablette, dikey ve yatay kullanıma uygun.
 
 ◆ HAFİF VE HIZLI
 Hesap açmanız gerekmez. Konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
@@ -53,7 +59,7 @@ Not: Tahminler otomatik üretilir ve bilgilendirme amaçlıdır. Can ve mal güv
 Uygulama ücretsizdir ve reklam içerir.
 ```
 
-**İngilizce (en-US) liste eklemek istersen** — Ad: `Weather Radar: Rain & Clouds` · Kısa: `Hourly clouds, rain, snow and wind for 4 days on an animated map.`
+**İngilizce (en-US) liste eklemek istersen** — Ad: `Boran Weather & Radar` · Kısa: `Hourly clouds, rain, snow and wind for 4 days on an animated map.`
 
 ---
 

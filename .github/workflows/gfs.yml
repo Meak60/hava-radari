@@ -1,4 +1,4 @@
-# NOAA GFS → Hava Radarı veri dosyaları
+# NOAA GFS → Boran Hava Durumu veri dosyaları
 # Günde 4 kez, yeni GFS model çalıştırması yayınlandıktan sonra çalışır.
 # Yayın: GitHub Pages (Settings → Pages → Source: "GitHub Actions").
 #   Adres: https://<kullanıcı>.github.io/<depo>/gfs/

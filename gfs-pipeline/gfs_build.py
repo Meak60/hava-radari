@@ -1,5 +1,5 @@
 """
-GFS → Hava Radarı veri dosyaları
+GFS → Boran Hava Durumu veri dosyaları
 
 NOAA GFS 0.25° modelini (kamu malı, ücretsiz, ticari kullanım serbest) AWS açık veri
 arşivinden indirir ve uygulama için her saate bir PNG dosyası üretir.

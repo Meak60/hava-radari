@@ -1,7 +1,7 @@
 {
   "name": "hava-radari",
   "version": "1.0.0",
-  "description": "Hava Radarı – Android ve iOS uygulaması (Capacitor)",
+  "description": "Boran Hava Durumu – Android ve iOS uygulaması (Capacitor)",
   "main": "index.js",
   "scripts": {
     "sync": "cap sync",

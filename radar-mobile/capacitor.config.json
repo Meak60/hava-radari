@@ -1,6 +1,6 @@
 {
   "appId": "io.github.meak60.havaradari",
-  "appName": "Hava Radarı",
+  "appName": "Boran Hava Durumu",
   "webDir": "../radar-app",
   "backgroundColor": "#0b2236",
   "plugins": {

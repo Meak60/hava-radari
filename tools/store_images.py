@@ -16,10 +16,10 @@ def rounded(img, r):
     m = Image.new("L", img.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, *img.size], r, fill=255)
     img = img.convert("RGBA"); img.putalpha(m); return img
 
-caps = [("shot1.png", "Yağmuru ve karı", "harita üzerinde saat saat görün"),
+caps = [("shot1.png", "Bulunduğunuz yerde", "yağmur ve kar saat saat haritada"),
         ("shot2.png", "Dokunduğunuz yer için", "saatlik sıcaklık, yağış ve rüzgar"),
         ("shot3.png", "4 gün ileriye", "bulut ve yağış animasyonu"),
-        ("shot4.png", "Kar pembe, yağmur mavi", "uydu haritasında tek bakışta")]
+        ("shot4.png", "Gece haritası", "şehir ışıkları altında yağış ve bulut")]
 for i, (f, t1, t2) in enumerate(caps, 1):
     W, H = 1080, 1920
     im = bg(W, H); d = ImageDraw.Draw(im)
@@ -49,10 +49,9 @@ im = Image.composite(bg(W, H), im, fade)
 icon = Image.open(os.path.join(appdir, "icon-512.png")).convert("RGBA").resize((150, 150), Image.LANCZOS)
 im.paste(icon, (60, 70), icon)
 d = ImageDraw.Draw(im)
-d.text((60, 250), "Hava Radarı", font=font(72), fill=(255, 255, 255))
-d.text((62, 345), "Bulut · Yağmur · Kar · Rüzgar", font=font(34, False), fill=(245, 197, 24))
-d.text((62, 395), "4 gün, saat saat, haritada", font=font(34, False), fill=(220, 232, 242))
+d.text((58, 232), "Boran", font=font(92), fill=(255, 255, 255))
+d.text((62, 345), "Hava Durumu ve Radar", font=font(36), fill=(245, 197, 24))
+d.text((62, 400), "Bulut · Yağmur · Kar · Rüzgar", font=font(30, False), fill=(220, 232, 242))
 im.save(os.path.join(out, "one-cikan-grafik.png"))
 
-Image.open(os.path.join(appdir, "icon-512.png")).convert("RGBA").resize((512, 512)).save(os.path.join(out, "simge-512.png"))
 print("ok")

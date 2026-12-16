@@ -1,4 +1,4 @@
-# Hava Radarı – Android ve iOS
+# Boran Hava Durumu – Android ve iOS
 
 Uygulamanın web kodu `../radar-app` klasöründe; bu klasör onu Android ve iOS uygulamasına saran Capacitor projesi.
 Web kodunda değişiklik yaptıktan sonra: `npx cap sync`
@@ -48,6 +48,6 @@ Apple Developer Program (yıllık 99 $) gerekir.
 ## Ayarlar
 - Uygulama kimliği (paket adı): `io.github.meak60.havaradari` — Play'e yüklendikten sonra değiştirilemez.
 - Reklam kimlikleri: `../radar-app/config.js` → `WX_ADMOB`
-- Uygulama adı: "Hava Radarı"
+- Uygulama adı: "Boran Hava Durumu" (ana ekranda "Boran")
 - Konum izinleri: Android `AndroidManifest.xml`, iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`)
 - Simge ve açılış ekranı kaynakları: `assets/` → `npx capacitor-assets generate --android --ios`

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Hava Radarı</string>
-    <string name="title_activity_main">Hava Radarı</string>
+    <string name="app_name">Boran</string>
+    <string name="title_activity_main">Boran</string>
     <string name="package_name">io.github.meak60.havaradari</string>
     <string name="custom_url_scheme">io.github.meak60.havaradari</string>
 </resources>
