@@ -38,12 +38,14 @@ function setBase(i) {
   if (borderLayer) { if (BASES[i].labels) map.removeLayer(borderLayer); else borderLayer.addTo(map); }
 }
 BASES[0].layer.addTo(map); if (BASES[0].labels) labelLayer.addTo(map);
+if (!ESRI_KEY) map.removeControl(map.attributionControl);   // kaynaklar ve lisanslar Bilgi (ℹ️) ekranında
 
 // Ülke sınırları: Natural Earth (kamu malı), uygulamanın içinde borders.json — dış servis yok.
 map.createPane('borders').style.zIndex = 420;
 map.getPane('borders').style.pointerEvents = 'none';
 let borderLayer = null;
-let PLACES = null;                       // [ad, enlem, boylam, nüfus] — GeoNames, nüfusa göre sıralı
+let PLACES = null, PL_C = [], PL_A = [];  // [ad, enlem, boylam, nüfus, ülke#, il#] — GeoNames, nüfusa göre sıralı
+const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const placeLabels = L.layerGroup().addTo(map);
 let placeKey = '';
 fetch('borders.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
@@ -173,11 +175,9 @@ function render() {
   if (mode === 'obs') {
     const f = obsFrames[obsIdx];
     label = f ? clock(f.t) : '--:--'; sub = 'Gerçek radar + uydu'; sv = obsIdx;
-    $('stamp').textContent = 'Güncel · ' + label;
   } else {
     label = hhmm(mins); sv = mins;
     sub = dayDate(day).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('stamp').textContent = dayDate(day).toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + label + ' · Tahmin';
   }
   $('timeLbl').innerHTML = `${label}<small>${sub}</small>`;
   $('slider').value = sv;
@@ -230,6 +230,7 @@ function loadHour(h) {
     const r = await fetch(`${DATA_URL}${path}h${String(h).padStart(3, '0')}.webp`);
     if (!r.ok) throw new Error(r.status);
     const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    if (bmp.width !== GW || bmp.height < GA + 181) throw new Error('bad');   // beklenmeyen dosya → kullanma
     const cv = document.createElement('canvas');
     cv.width = bmp.width; cv.height = bmp.height;
     const cx = cv.getContext('2d', { willReadFrequently: true });
@@ -420,10 +421,10 @@ const NT = 256, NOISE = new Float32Array(NT * NT), NOISE2 = new Float32Array(NT 
     for (let k = 0; k < A.length; k++) A[k] = (A[k] - lo) / (hi - lo);
   }
 })();
-function nz(A, x, y) {
-  x = ((x % NT) + NT) % NT; y = ((y % NT) + NT) % NT;
-  const x0 = x | 0, y0 = y | 0, x1 = (x0 + 1) % NT, y1 = (y0 + 1) % NT, tx = x - x0, ty = y - y0;
-  const a = A[y0 * NT + x0], b = A[y0 * NT + x1], c = A[y1 * NT + x0], d = A[y1 * NT + x1];
+function nz(A, x, y) {   // NT = 256: kenar sarması bit maskesiyle (hızlı)
+  const xf = Math.floor(x), yf = Math.floor(y), tx = x - xf, ty = y - yf;
+  const x0 = xf & 255, y0 = yf & 255, x1 = (x0 + 1) & 255, y1 = (y0 + 1) & 255;
+  const a = A[(y0 << 8) + x0], b = A[(y0 << 8) + x1], c = A[(y1 << 8) + x0], d = A[(y1 << 8) + x1];
   return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
 }
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -433,7 +434,6 @@ const RAIN = [[0.08, [147, 214, 252, 170]], [0.5, [56, 189, 248, 205]], [2, [37,
               [6, [30, 58, 138, 242]], [15, [23, 37, 84, 252]]];
 const SNOW = [[0.08, [251, 207, 232, 175]], [0.3, [244, 114, 182, 210]], [1, [219, 39, 119, 232]],
               [3, [157, 23, 77, 245]], [8, [131, 24, 67, 252]]];
-const EDGE_RAIN = [29, 78, 216], EDGE_SNOW = [190, 24, 93];
 const MIN_MM = 0.1;
 function scale(stops, v) {
   if (v <= stops[0][0]) return stops[0][1];
@@ -444,9 +444,12 @@ function scale(stops, v) {
   return stops[stops.length - 1][1];
 }
 const snowT = (sf) => smooth(0.4, 0.6, sf);
+// renk tabloları (her piksel için dizi üretmemek için): indeks = √(mm/16)·255
+const colorLUT = (stops) => { const T = new Float32Array(1024); for (let i = 0; i < 256; i++) { const c = scale(stops, (i / 255) ** 2 * 16); T.set(c, i * 4); } return T; };
+const RL = colorLUT(RAIN), SL = colorLUT(SNOW);
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, (a[3] ?? 255) + ((b[3] ?? 255) - (a[3] ?? 255)) * t];
 
-const RES = 2;      // yarı çözünürlükte çizilip büyütülür
+const RES = 3;      // düşük çözünürlükte çizilip yumuşakça büyütülür (hız)
 const TX = 3;       // ekranda bir doku pikselinin boyu (px)
 const FLOW_H = 5;   // akış dokusu döngüsü (saat)
 const pc = document.createElement('canvas');
@@ -477,45 +480,50 @@ function drawForecast() {
   const T = curHours(), ph1 = (T / FLOW_H) % 1, ph2 = (ph1 + 0.5) % 1, blend = Math.abs(1 - 2 * ph1);
   const ppd = 256 * 2 ** map.getZoom() / 360;   // ekran pikseli / boylam derecesi
   const tpd = ppd / TX, k = tpd / 111;           // derece → doku pikseli, km → doku pikseli
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const n = y * W + x;
-    mm[n] = 0; ca[n] = 0;
-    const c = cellAt(lat[y], lon[x]);
-    if (!c) continue;
-    const P = pick(F.P, c), Cc = pick(F.C, c), u = pick(F.U, c) || 0, v = pick(F.V, c) || 0;
-    if (!(P >= 0) && !(Cc >= 0)) continue;
+  // ızgara konumları satır/sütun başına bir kez hesaplanır (piksel başına nesne üretilmez → akıcı)
+  const FP = F.P, FC = F.C, FS = F.SF, FU = F.U, FV = F.V, cols = F.cols;
+  const cj = new Int32Array(W), ctx_ = new Float32Array(W);
+  for (let x = 0; x < W; x++) { const fj = lon[x] / F.d - F.j0, j = Math.floor(fj); cj[x] = j < 0 || j >= cols - 1 ? -1 : j; ctx_[x] = fj - j; }
+  const doRain = show.rain, doCloud = show.cloud, minP = MIN_MM * 0.3;
+  mm.fill(0); ca.fill(0);
+  for (let y = 0; y < H; y++) {
+    const fi = lat[y] / F.d - F.i0, i = Math.floor(fi);
+    if (i < 0 || i >= F.rows - 1) continue;
+    const ty = fi - i, row = i * cols;
+    for (let x = 0; x < W; x++) {
+    const j = cj[x];
+    if (j < 0) continue;
+    const tx = ctx_[x], n = y * W + x, a0 = row + j, a2 = a0 + cols;
+    const w0 = (1 - tx) * (1 - ty), w1 = tx * (1 - ty), w2 = (1 - tx) * ty, w3 = tx * ty;
+    const P = FP[a0] * w0 + FP[a0 + 1] * w1 + FP[a2] * w2 + FP[a2 + 1] * w3;
+    const Cc = FC[a0] * w0 + FC[a0 + 1] * w1 + FC[a2] * w2 + FC[a2 + 1] * w3;
+    // yağış: kenar çizgisi yok, yoğunlukla artan opaklık (yumuşak geçiş)
+    if (doRain && P >= minP) { mm[n] = P; sf[n] = FS[a0] * w0 + FS[a0 + 1] * w1 + FS[a2] * w2 + FS[a2 + 1] * w3 || 0; }
+    if (!doCloud || !(Cc > 0.04)) continue;      // bulut yoksa doku hesabı atlanır
+    const u = FU[a0] * w0 + FU[a0 + 1] * w1 + FU[a2] * w2 + FU[a2 + 1] * w3 || 0;
+    const v = FV[a0] * w0 + FV[a0 + 1] * w1 + FV[a2] * w2 + FV[a2 + 1] * w3 || 0;
     const bx = lon[x] * tpd, by = -my[y] * tpd;
     const dx = (u / coslat[y]) * k * FLOW_H, dy = (-v / coslat[y]) * k * FLOW_H;
     const nA = nz(NOISE, bx - dx * ph1, by - dy * ph1), nB = nz(NOISE, bx - dx * ph2 + 97, by - dy * ph2 + 53);
     const nc = nA * blend + nB * (1 - blend);
     const fA = nz(NOISE2, 2 * (bx - dx * ph1), 2 * (by - dy * ph1)), fB = nz(NOISE2, 2 * (bx - dx * ph2) + 41, 2 * (by - dy * ph2) + 17);
     const nf = fA * blend + fB * (1 - blend);
-    if (show.cloud && Cc > 0.04) {
-      // bulut örtüsü oranı kadar alan dokudan "kesilir": %30 → dağınık bulut kümeleri, %100 → kalın tabaka
-      const nn = nc * 0.7 + nf * 0.3, thr = 1 - Cc;
-      const dens = smooth(thr - 0.06, thr + 0.14, nn) * (0.3 + 0.65 * Cc) * (0.75 + 0.25 * nf);
-      ca[n] = Math.min(0.92, dens);
-      cl[n] = 0.62 + 0.38 * smooth(0.2, 0.8, nf * 0.6 + nn * 0.4);   // gölgeli/parlak kısımlar
-    }
-    if (show.rain && P >= MIN_MM * 0.5) {
-      // radar benzeri hücreli görünüm: yağış alanı içinde yoğun çekirdekler ve boşluklar
-      const nn = nc * 0.45 + nf * 0.55;
-      const eff = P * (0.12 + 2.4 * nn * nn);
-      if (eff >= MIN_MM) { mm[n] = eff; sf[n] = pick(F.SF, c) || 0; }
+    // bulut örtüsü oranı kadar alan dokudan "kesilir": %30 → dağınık bulut kümeleri, %100 → kalın tabaka
+    const nn = nc * 0.7 + nf * 0.3, thr = 1 - Cc;
+    const dens = smooth(thr - 0.15, thr + 0.25, nn) * (0.3 + 0.65 * Cc) * (0.75 + 0.25 * nf);
+    ca[n] = Math.min(0.92, dens);
+    cl[n] = 0.62 + 0.38 * smooth(0.2, 0.8, nf * 0.6 + nn * 0.4);   // gölgeli/parlak kısımlar
     }
   }
   const img = ctx.createImageData(W, H), D = img.data;
-  const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mm[y * W + x] > 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const n = y * W + x, o = n * 4;
+  for (let n = 0, o = 0; n < W * H; n++, o += 4) {
     let r = 0, g = 0, b = 0, a = 0;
     if (ca[n] > 0) { const l = cl[n]; r = 238 * l; g = 241 * l; b = 246 * l; a = ca[n]; }
     if (mm[n] > 0) {
-      const t = snowT(sf[n]);
-      const edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
-      const pcol = edge ? [...mix3(EDGE_RAIN, EDGE_SNOW, t).slice(0, 3), 250] : mix3(scale(RAIN, mm[n]), scale(SNOW, mm[n]), t);
-      const pa = pcol[3] / 255;
-      r = pcol[0] * pa + r * a * (1 - pa); g = pcol[1] * pa + g * a * (1 - pa); b = pcol[2] * pa + b * a * (1 - pa);
+      const t = snowT(sf[n]), li = Math.min(255, Math.sqrt(mm[n] / 16) * 255 | 0) * 4;
+      const pr = RL[li] + (SL[li] - RL[li]) * t, pg = RL[li + 1] + (SL[li + 1] - RL[li + 1]) * t, pb = RL[li + 2] + (SL[li + 2] - RL[li + 2]) * t;
+      const pa = (RL[li + 3] + (SL[li + 3] - RL[li + 3]) * t) / 255 * smooth(MIN_MM * 0.3, 0.6, mm[n]);
+      r = pr * pa + r * a * (1 - pa); g = pg * pa + g * a * (1 - pa); b = pb * pa + b * a * (1 - pa);
       a = pa + a * (1 - pa);
       if (a > 0) { r /= a; g /= a; b /= a; }
     }
@@ -596,8 +604,8 @@ function showObsFrame() {
 // ═══════════════ RÜZGAR AKIŞI ═══════════════
 const wc = $('wind'), wctx = wc.getContext('2d');
 let particles = [], windOn = true;
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const DENSITY = 750, SPEED = 0.027;
+const dpr = 1;   // rüzgar çizgileri için yeterli; grafik yükü düşük kalır
+const DENSITY = 750, SPEED = 0.054;   // 30 kare/sn için
 function windAt(px, py) {
   if (!F) return null;
   const ll = map.containerPointToLatLng([px, py]), c = cellAt(ll.lat, ll.lng);
@@ -611,33 +619,52 @@ function sizeCanvas() {
   wc.style.width = s.x + 'px'; wc.style.height = s.y + 'px';
   wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function spawn(p) { const s = map.getSize(); p.x = Math.random() * s.x; p.y = Math.random() * s.y; p.age = Math.floor(Math.random() * 100); return p; }
+const TRAIL = 10;   // her parçacığın iz uzunluğu (nokta)
+function spawn(p) {
+  const s = map.getSize(); p.x = Math.random() * s.x; p.y = Math.random() * s.y; p.age = Math.floor(Math.random() * 100);
+  p.tx = new Float32Array(TRAIL).fill(p.x); p.ty = new Float32Array(TRAIL).fill(p.y); p.k = 0; p.len = 0;
+  return p;
+}
 function resetParticles() {
   sizeCanvas();
   const s = map.getSize();
   particles = Array.from({ length: Math.round((s.x * s.y) / DENSITY) }, () => spawn({}));
   wctx.clearRect(0, 0, s.x, s.y);
 }
-function frame() {
+// İzler her karede baştan çizilir (tam ekran karartma yok → grafik yükü çok düşük).
+// 4 parlaklık kademesi: kuyruk silik, uç belirgin. Görünürlük eskisinin %40'ı.
+const TRAIL_ALPHA = [0.05, 0.1, 0.17, 0.26];
+let lastFrame = 0;
+function frame(now) {
   requestAnimationFrame(frame);
   if (!windOn || !F || !show.wind) return;
+  if (now - lastFrame < 30) return;            // ~30 kare/sn yeterli, pil ve işlemci dostu
+  lastFrame = now;
   const s = map.getSize();
-  wctx.globalCompositeOperation = 'destination-in';
-  wctx.fillStyle = 'rgba(0,0,0,0.92)';
-  wctx.fillRect(0, 0, s.x, s.y);
-  wctx.globalCompositeOperation = 'source-over';
-  wctx.lineWidth = 1.2; wctx.lineCap = 'round';
-  wctx.strokeStyle = 'rgba(220,224,230,0.6)';
-  wctx.beginPath();
   for (const p of particles) {
     const w = windAt(p.x, p.y);
-    if (!w || p.age++ > 120) { spawn(p); p.age = 0; continue; }
+    if (!w || p.age++ > 120) { spawn(p); continue; }
     const nx = p.x + w[0] * SPEED, ny = p.y - w[1] * SPEED;
-    wctx.moveTo(p.x, p.y); wctx.lineTo(nx, ny);
-    p.x = nx; p.y = ny;
-    if (nx < 0 || ny < 0 || nx > s.x || ny > s.y) spawn(p);
+    if (nx < 0 || ny < 0 || nx > s.x || ny > s.y) { spawn(p); continue; }
+    p.x = nx; p.y = ny; p.k = (p.k + 1) % TRAIL; p.tx[p.k] = nx; p.ty[p.k] = ny; if (p.len < TRAIL - 1) p.len++;
   }
-  wctx.stroke();
+  wctx.clearRect(0, 0, s.x, s.y);
+  wctx.lineWidth = 1.3; wctx.lineCap = 'round';
+  const per = (TRAIL - 1) / TRAIL_ALPHA.length;
+  for (let g = 0; g < TRAIL_ALPHA.length; g++) {
+    wctx.strokeStyle = `rgba(235,240,246,${TRAIL_ALPHA[g]})`;
+    wctx.beginPath();
+    for (const p of particles) {
+      // g. kademe: izin eski→yeni sırasındaki parçaları
+      for (let q = Math.floor(g * per); q < Math.floor((g + 1) * per); q++) {
+        const back = TRAIL - 1 - q;            // uçtan geriye kaç adım
+        if (back > p.len || back < 1) continue;
+        const i1 = (p.k - back + TRAIL) % TRAIL, i2 = (i1 + 1) % TRAIL;
+        wctx.moveTo(p.tx[i1], p.ty[i1]); wctx.lineTo(p.tx[i2], p.ty[i2]);
+      }
+    }
+    wctx.stroke();
+  }
 }
 map.on('movestart zoomstart', () => { windOn = false; wctx.clearRect(0, 0, wc.width, wc.height); });
 map.on('moveend zoomend', () => { windOn = true; resetParticles(); });
@@ -727,7 +754,7 @@ function updatePlaceLabels() {
   placeLabels.clearLayers();
   for (const p of out) {
     L.marker([p[1], p[2]], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: 'city place', iconSize: [0, 0], html: `<div class="nm"><small>${p[0]}</small></div>` }) })
+      icon: L.divIcon({ className: 'city place', iconSize: [0, 0], html: `<div class="nm"><small>${esc(p[0])}</small></div>` }) })
       .addTo(placeLabels);
   }
 }
@@ -737,28 +764,46 @@ let marker = null, point = null;
 // Yer adı: dış servis yok. places.json (GeoNames, CC BY 4.0) varsa ondan, yoksa şehir listesinden en yakın yer.
 fetch('places.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d) return;
-  PLACES = d; map.attributionControl.addAttribution('Yer adları: GeoNames (CC BY 4.0)'); updatePlaceLabels();
+  if (Array.isArray(d)) PLACES = d; else { PLACES = d.p; PL_C = d.c; PL_A = d.a; }
+  updatePlaceLabels();
+  if (point) placeName(point.lat, point.lon).then(showPlace);
 }).catch(() => {});
 function km(a, b, c, d) {
   const r = Math.PI / 180, x = (d - b) * r * Math.cos(((a + c) / 2) * r), y = (c - a) * r;
   return Math.hypot(x, y) * 6371;
 }
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch {}
+const countryName = (cc) => { try { return (regionNames && regionNames.of(cc)) || cc; } catch { return cc; } };
+// Yer bilgisi: { name: ilçe/yer, admin: il, country } — dış servis yok, cihazdaki places.json'dan
 async function placeName(lat, lon) {
-  let best = '', bd = 1e9;
-  // Yakında büyük şehir varsa onun Türkçe adı (ör. "İstanbul")
+  let best = '', bd = 1e9, near = null, nd = 1e9;
   for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < 15 && d < bd) { bd = d; best = n; } }
-  if (best) return best;
   if (PLACES) {
-    // [ad, enlem, boylam, nüfus] — büyük yerlere hafif öncelik
-    for (const [n, la, lo, pop] of PLACES) {
-      if (Math.abs(la - lat) > 1 || Math.abs(lo - lon) > 1.5) continue;
-      const d = km(lat, lon, la, lo) / (1 + Math.log10(1 + pop / 20000) * 0.4);
-      if (d < bd) { bd = d; best = n; }
+    let wb = '', wd = 1e9;
+    for (const r of PLACES) {
+      if (Math.abs(r[1] - lat) > 1 || Math.abs(r[2] - lon) > 1.5) continue;
+      const d0 = km(lat, lon, r[1], r[2]);
+      if (d0 < nd) { nd = d0; near = r; }
+      const d = d0 / (1 + Math.log10(1 + r[3] / 20000) * 0.4);   // büyük yerlere hafif öncelik
+      if (d < wd) { wd = d; wb = r[0]; }
     }
-    if (best && bd < 40) return best;
+    if (!best && wb && wd < 40) best = wb;
   }
-  for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < bd) { bd = d; best = n; } }
-  return bd < 60 ? best + ' yakını' : '';
+  const info = { name: best, admin: '', country: '' };
+  if (near && nd < 60) { info.admin = PL_A[near[5]] || ''; info.country = PL_C[near[4]] ? countryName(PL_C[near[4]]) : ''; }
+  if (!best) {
+    for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < bd) { bd = d; best = n; } }
+    info.name = bd < 60 ? best + ' yakını' : '';
+  }
+  return info;
+}
+// Üst çubuk: "Türkiye · Tokat · Erbaa"
+function showPlace(info) {
+  if (!info) return;
+  const parts = [info.country, info.admin, info.name && info.name !== info.admin ? info.name : ''].filter(Boolean);
+  $('stamp').textContent = parts.length ? parts.join(' · ') : (point ? `${point.lat.toFixed(2)}, ${point.lon.toFixed(2)}` : '');
+  if (info.name || info.admin) $('fcPlace').textContent = info.name || info.admin;
 }
 function updateNow() {
   if (!point || !meta) return;
@@ -794,12 +839,15 @@ function renderHours() {
   if (sel) $('hours').scrollTo({ left: sel.offsetLeft - $('hours').clientWidth / 2 + sel.clientWidth / 2, behavior: 'smooth' });
 }
 async function forecast(lat, lon) {
-  if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
+  // kendi konumunda mavi nokta yeterli; başka bir yere dokunulunca iğne gösterilir
+  const atMe = me && Math.abs(me.lat - lat) < 1e-6 && Math.abs(me.lon - lon) < 1e-6;
+  if (atMe) { if (marker) { map.removeLayer(marker); marker = null; } }
+  else if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
   $('fc').classList.add('show');
   $('fcPlace').textContent = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
   $('fcNow').textContent = 'Yükleniyor…';
   $('hours').innerHTML = '';
-  placeName(lat, lon).then((n) => n && ($('fcPlace').textContent = n));
+  placeName(lat, lon).then(showPlace);
   point = { lat, lon };
   lastCardsKey = '';
   renderHours();
@@ -807,15 +855,39 @@ async function forecast(lat, lon) {
 }
 map.on('click', (e) => forecast(e.latlng.lat, e.latlng.lng));
 
-function locate() {
-  if (!navigator.geolocation) return toast('Konum desteklenmiyor');
-  navigator.geolocation.getCurrentPosition(
-    (p) => { map.flyTo([p.coords.latitude, p.coords.longitude], 7); forecast(p.coords.latitude, p.coords.longitude); },
-    () => toast('Konum izni verilmedi — haritaya dokunarak bir yer seç', 4000),
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-  );
+let me = null, meDot = null, watchId = null;
+function gotLocation(p) {
+  const first = !me;
+  me = { lat: p.coords.latitude, lon: p.coords.longitude };
+  const ll = [me.lat, me.lon];
+  if (meDot) meDot.setLatLng(ll);
+  else meDot = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: 1000,
+    icon: L.divIcon({ className: 'me', iconSize: [22, 22], html: '<i></i>' }) }).addTo(map);
+  if (first) { map.flyTo(ll, Math.max(map.getZoom(), 8)); forecast(me.lat, me.lon); }
+  // konum bulundu: izlemeyi bırak (pil); uygulamaya geri dönülünce bir kez yenilenir
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
 }
-$('locBtn').onclick = locate;
+// Konum sürekli izlenir: ilk konum gelince haritada gösterilir; izin sonradan verilse de konum gelince çalışır.
+function locate(fromUser) {
+  if (!navigator.geolocation) { $('stamp').textContent = 'Konum desteklenmiyor'; return; }
+  if (!me) $('stamp').textContent = 'Konum bulunuyor…';
+  if (watchId !== null) { if (fromUser) toast('Konum bekleniyor — konum servisinin açık olduğundan emin ol', 3500); return; }
+  watchId = navigator.geolocation.watchPosition(gotLocation, (e) => {
+    if (e.code !== 1) return;            // geçici hata/zaman aşımı: izlemeye devam
+    navigator.geolocation.clearWatch(watchId); watchId = null;
+    if (!me) $('stamp').textContent = '📍 Konumu göstermek için dokun';
+    if (fromUser) toast('Konum izni kapalı — telefon ayarlarından izin ver', 4000);
+  }, { enableHighAccuracy: true, maximumAge: 600000 });   // GPS dahil tüm kaynaklar (yalnız ağ konumu olmayan cihazlar için)
+}
+const goMe = () => { map.flyTo([me.lat, me.lon], Math.max(map.getZoom(), 8)); forecast(me.lat, me.lon); };
+// uygulamaya geri dönülünce (ör. ayarlardan izin verildikten sonra) konumu tekrar dene
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (!me) return locate(false);
+  navigator.geolocation.getCurrentPosition(gotLocation, () => {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+});
+$('stamp').onclick = () => (me ? goMe() : locate(true));
+$('locBtn').onclick = () => (me ? goMe() : locate(true));
 
 new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('sheet').offsetHeight + 'px')).observe($('sheet'), { box: 'border-box' });
 
@@ -829,14 +901,14 @@ $('aboutClose').onclick = () => $('about').classList.remove('show');
 $('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
 $('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');
 $('consentBtn').onclick = () => window.WX_ADS && WX_ADS.showPrivacyOptions && WX_ADS.showPrivacyOptions();
-$('appVer').textContent = 'Sürüm 1.0.0';
+$('appVer').textContent = 'Sürüm 1.1.0';
 
 // ═══════════════ BAŞLAT ═══════════════
 resetParticles();
 selectTab(0);
 loadMeta();
 if (OBS) { loadObs(); setInterval(loadObs, 5 * 60 * 1000); }
-locate();
+locate(false);
 setInterval(loadMeta, 15 * 60 * 1000);
 
 // Telefon uygulaması (Capacitor) içinde dosyalar zaten cihazda; service worker sadece web sürümünde

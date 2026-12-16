@@ -2,13 +2,15 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gibs.earthdata.nasa.gov https://ibasemaps-api.arcgis.com; connect-src 'self' https://meak60.github.io; font-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3a5b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Hava Radarı</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
@@ -107,6 +109,17 @@
   html.has-ad { --ad-off:calc(var(--ad-h,0px) + max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px))); }
   html.has-ad #adfill { display:block; }
   html.has-ad .bottom { padding-bottom:10px; }
+  .me i { display:block; width:22px; height:22px; border-radius:50%; background:#2f7cf6; border:3px solid #fff;
+          box-shadow:0 0 0 0 rgba(47,124,246,.6), 0 1px 4px rgba(0,0,0,.5); animation:mePulse 2s infinite; box-sizing:border-box; }
+  @keyframes mePulse { 0% { box-shadow:0 0 0 0 rgba(47,124,246,.55), 0 1px 4px rgba(0,0,0,.5); }
+                       70% { box-shadow:0 0 0 18px rgba(47,124,246,0), 0 1px 4px rgba(0,0,0,.5); }
+                       100% { box-shadow:0 0 0 0 rgba(47,124,246,0), 0 1px 4px rgba(0,0,0,.5); } }
+  #stamp { cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  #about details { margin-top:14px; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; }
+  #about summary { cursor:pointer; color:#8fa9c0; font-size:12.5px; list-style:none; }
+  #about summary::-webkit-details-marker { display:none; }
+  #about details[open] summary { margin-bottom:6px; }
+  #about details .small, #about details li, #about details p { font-size:11.5px; color:#9fb4c8; }
   #about { position:absolute; inset:0; z-index:2000; display:none; background:rgba(3,15,26,.6); }
   #about.show { display:block; }
   #about .box { position:absolute; left:12px; right:12px; max-width:560px; margin:0 auto;
@@ -129,7 +142,7 @@
 
 <div class="top">
   <button id="locBtn" title="Konumum">📍</button>
-  <div id="stamp" class="chip">Yükleniyor…</div>
+  <div id="stamp" class="chip" title="Konumum">Konum bulunuyor…</div>
   <button id="layerBtn" title="Harita türü">🗺️</button>
   <button id="infoBtn" title="Hakkında">ℹ️</button>
 </div>
@@ -180,6 +193,7 @@
     <button id="consentBtn" style="display:none">Reklam gizlilik seçenekleri</button>
   </div>
 
+  <details id="licenses"><summary>Veri kaynakları ve lisanslar ›</summary>
   <h3>Veri kaynakları</h3>
   <ul>
     <li><b>Hava tahmini:</b> NOAA GFS (ABD Ulusal Okyanus ve Atmosfer Dairesi). ABD kamu malı veridir; bu uygulama
@@ -215,6 +229,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
   <p><b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT ·
      <b>AndroidX</b> — Apache 2.0 · <b>Google Mobile Ads SDK</b> ve <b>User Messaging Platform</b> — Google koşulları.
      Hava simgeleri cihazın kendi emoji yazı tipinden gelir.</p>
+  </details>
 </div></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
