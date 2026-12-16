@@ -853,7 +853,28 @@ async function forecast(lat, lon) {
   renderHours();
   prefetch();
 }
-map.on('click', (e) => forecast(e.latlng.lat, e.latlng.lng));
+// Alt panel: haritaya dokununca / kaydırınca aşağı iner (yalnız saat çubuğu kalır).
+// Gizliyken haritaya dokunmak o noktanın tahminini açar; tutamağa dokunmak ya da yukarı/aşağı kaydırmak da açar/kapatır.
+const sheet = $('sheet');
+const setMini = (on) => sheet.classList.toggle('mini', on);
+$('grip').onclick = () => setMini(!sheet.classList.contains('mini'));
+map.on('click', (e) => {
+  if (!sheet.classList.contains('mini')) { setMini(true); return; }
+  setMini(false);
+  forecast(e.latlng.lat, e.latlng.lng);
+});
+map.on('dragstart', () => setMini(true));
+{ // panel üzerinde parmakla yukarı/aşağı kaydırma (saat çubuğu ve saat kartları hariç)
+  let y0 = null;
+  sheet.addEventListener('touchstart', (e) => {
+    y0 = e.target.closest('#slider, #hours') ? null : e.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener('touchend', (e) => {
+    if (y0 == null) return;
+    const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (dy > 30) setMini(true); else if (dy < -30) setMini(false);
+  }, { passive: true });
+}
 
 let me = null, meDot = null, watchId = null;
 function gotLocation(p) {
