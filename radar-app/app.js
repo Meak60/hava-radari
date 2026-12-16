@@ -895,8 +895,12 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--bh', $('s
 function openUrl(u) { window.open(u, '_blank', 'noopener'); }
 $('infoBtn').onclick = () => {
   $('consentBtn').style.display = window.WX_ADS && WX_ADS.privacyRequired ? '' : 'none';
+  const N = window.WX_NOTIFY;
+  $('notifyRow').style.display = N && N.native ? '' : 'none';
+  if (N) $('notifyChk').checked = N.isOn();
   $('about').classList.add('show');
 };
+$('notifyChk').onchange = (e) => window.WX_NOTIFY && WX_NOTIFY.setOn(e.target.checked);
 $('aboutClose').onclick = () => $('about').classList.remove('show');
 $('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
 $('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');

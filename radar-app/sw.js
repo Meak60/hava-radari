@@ -1,6 +1,6 @@
 // Uygulama kabuğunu önbelleğe al; hava verisi her zaman ağdan gelir.
-const CACHE = 'radar-v10';
-const SHELL = ['./', 'index.html', 'app.js', 'config.js', 'ads.js', 'places.json', 'borders.json', 'manifest.webmanifest', 'icon.svg',
+const CACHE = 'radar-v11';
+const SHELL = ['./', 'index.html', 'app.js', 'config.js', 'ads.js', 'notify.js', 'places.json', 'borders.json', 'manifest.webmanifest', 'icon.svg',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

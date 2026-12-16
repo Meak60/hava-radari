@@ -39,6 +39,15 @@
   .bottom { position:absolute; left:0; right:0; bottom:var(--ad-off,0px); z-index:1000; background:var(--panel);
     border-radius:16px 16px 0 0; padding:10px 12px calc(max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) + 10px);
     box-shadow:0 -2px 14px rgba(0,0,0,.45); }
+  /* Tablet / geniş ekran: alt panel ortada, sınırlı genişlikte kart; harita geniş kalır */
+  @media (min-width: 820px) {
+    .bottom { left:50%; right:auto; width:min(760px, calc(100% - 32px)); transform:translateX(-50%);
+              bottom:calc(var(--ad-off,0px) + 12px); border-radius:18px; }
+    #stamp { max-width:520px; margin:0 auto; }
+  }
+  @media (min-width: 820px) and (max-height: 900px) {
+    .bottom { width:min(640px, calc(100% - 32px)); left:16px; transform:none; }
+  }
   .tabs { display:flex; gap:5px; margin-bottom:8px; }
   .tab { flex:1; width:auto; height:32px; font-size:12px; border-radius:8px; background:var(--chip); box-shadow:none; padding:0 2px; }
   .tab.on { background:var(--accent); color:#0b2236; font-weight:800; }
@@ -120,6 +129,10 @@
   #about summary::-webkit-details-marker { display:none; }
   #about details[open] summary { margin-bottom:6px; }
   #about details .small, #about details li, #about details p { font-size:11.5px; color:#9fb4c8; }
+  #about .switch { display:flex; gap:10px; align-items:flex-start; margin:10px 0 4px; padding:10px 12px; border-radius:12px;
+                   background:rgba(255,255,255,.06); color:#dbe7f2; cursor:pointer; }
+  #about .switch input { width:20px; height:20px; margin:1px 0 0; accent-color:var(--accent); flex:none; }
+  #about .switch small { display:block; color:#9fb4c8; font-size:12px; }
   #about { position:absolute; inset:0; z-index:2000; display:none; background:rgba(3,15,26,.6); }
   #about.show { display:block; }
   #about .box { position:absolute; left:12px; right:12px; max-width:560px; margin:0 auto;
@@ -188,6 +201,9 @@
   <p>Bulut, yağmur, kar ve rüzgar tahminini 4 gün boyunca saat saat harita üzerinde gösterir. <span id="appVer"></span></p>
   <p>Tahminler bilgilendirme amaçlıdır; hatalı olabilir. Can ve mal güvenliğini ilgilendiren kararlarda resmi uyarıları
      (ör. Meteoroloji Genel Müdürlüğü) esas alın.</p>
+  <label id="notifyRow" class="switch" style="display:none">
+    <input type="checkbox" id="notifyChk"> <span>Günlük yağış bildirimi <small>(her sabah 07:30, kar ve yağmur planı)</small></span>
+  </label>
   <div class="row">
     <button id="privacyBtn">Gizlilik politikası</button>
     <button id="consentBtn" style="display:none">Reklam gizlilik seçenekleri</button>
@@ -236,5 +252,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="ads.js"></script>
+<script src="notify.js"></script>
 </body>
 </html>
