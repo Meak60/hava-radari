@@ -21,11 +21,11 @@ const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
 const ESRI_KEY = window.WX_ESRI_KEY || '';
 const ESRI = 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/';
 const BASES = ESRI_KEY ? [
-  { name: 'Uydu', layer: L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY, { maxNativeZoom: 17, attribution: 'Harita © Esri' }), labels: true },
-  { name: 'Gece', layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS' }), labels: true },
+  { name: tx('sat'), layer: L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY, { maxNativeZoom: 17, attribution: '© Esri' }), labels: true },
+  { name: tx('night'), layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: '© NASA GIBS' }), labels: true },
 ] : [
-  { name: 'Uydu', layer: L.tileLayer(GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default/2004-08-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS (ESDIS)' }), labels: false },
-  { name: 'Gece', layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: 'Harita: NASA GIBS (ESDIS)' }), labels: false },
+  { name: tx('sat'), layer: L.tileLayer(GIBS + 'BlueMarble_ShadedRelief_Bathymetry/default/2004-08-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg', { maxNativeZoom: 8, attribution: '© NASA GIBS (ESDIS)' }), labels: false },
+  { name: tx('night'), layer: L.tileLayer(GIBS + 'VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png', { maxNativeZoom: 8, attribution: '© NASA GIBS (ESDIS)' }), labels: false },
 ];
 const labelLayer = L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY,
   { pane: 'labels', maxNativeZoom: 13, opacity: 0.9 });
@@ -53,9 +53,9 @@ fetch('borders.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
   borderLayer = L.polyline(d, { pane: 'borders', renderer: L.canvas({ pane: 'borders' }), interactive: false,
     color: '#ffffff', weight: 1.1, opacity: 0.55, smoothFactor: 1.5 });
   if (!(BASES[baseIdx].labels)) borderLayer.addTo(map);
-  map.attributionControl.addAttribution('Sınırlar: Natural Earth');
+  map.attributionControl.addAttribution(tx('bordersAttr'));
 }).catch(() => {});
-$('layerBtn').onclick = () => { setBase((baseIdx + 1) % BASES.length); toast('Harita: ' + BASES[baseIdx].name, 1200); };
+$('layerBtn').onclick = () => { setBase((baseIdx + 1) % BASES.length); toast(tx('mapToast', { n: BASES[baseIdx].name }), 1200); };
 
 function toast(msg, ms = 2500) {
   const t = $('toast'); t.textContent = msg; t.style.display = 'block';
@@ -81,7 +81,7 @@ let obsFrames = [], obsIdx = 0; // [{t(ms), path}]
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const hhmm = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
-const clock = (ms) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 function dayDate(d) { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + d); return x; }
 const day0 = () => dayDate(0).getTime();
 // tahmin dizilerindeki (bugün 00:00'dan itibaren 96 saat) kesirli konum
@@ -95,15 +95,15 @@ const hourOf = () => Math.floor(curHours()) % 24;
 // Güncel (RainViewer radarı + EUMETSAT uydu) ücretsiz koşullarında ticari kullanıma kapalı;
 // config.js'te WX_OBS = true yapılırsa (kişisel kullanım ya da lisans alındığında) görünür.
 const OBS = window.WX_OBS === true;
-const TABS = [...(OBS ? [{ k: 'obs', label: 'Güncel' }] : []), ...Array.from({ length: DAYS }, (_, d) => ({
-  k: d, label: d === 0 ? 'Bugün' : d === 1 ? 'Yarın' : dayDate(d).toLocaleDateString('tr-TR', { weekday: 'short' }),
+const TABS = [...(OBS ? [{ k: 'obs', label: tx('nowTab') }] : []), ...Array.from({ length: DAYS }, (_, d) => ({
+  k: d, label: d === 0 ? tx('today') : d === 1 ? tx('tomorrow') : dayDate(d).toLocaleDateString(LOCALE, { weekday: 'short' }),
 }))];
 $('days').innerHTML = TABS.map((t) => `<button class="tab${t.k === 'obs' ? ' obs' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
 $('days').querySelectorAll('.tab').forEach((b) => (b.onclick = () => selectTab(b.dataset.k === 'obs' ? 'obs' : +b.dataset.k)));
 
 function selectTab(k) {
   const wasMode = mode;
-  if (k === 'obs') { mode = 'obs'; if (!obsFrames.length) toast('Radar verisi yükleniyor…'); obsIdx = Math.max(0, obsFrames.length - 1); }
+  if (k === 'obs') { mode = 'obs'; if (!obsFrames.length) toast(tx('radarLoading')); obsIdx = Math.max(0, obsFrames.length - 1); }
   else { mode = 'fc'; day = k; }
   $('days').querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.k === String(k)));
   if (wasMode !== mode || !ticksBuilt) buildTicks();
@@ -174,10 +174,10 @@ function render() {
   let label, sub, sv;
   if (mode === 'obs') {
     const f = obsFrames[obsIdx];
-    label = f ? clock(f.t) : '--:--'; sub = 'Gerçek radar + uydu'; sv = obsIdx;
+    label = f ? clock(f.t) : '--:--'; sub = tx('realRadar'); sv = obsIdx;
   } else {
     label = hhmm(mins); sv = mins;
-    sub = dayDate(day).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    sub = dayDate(day).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
   }
   $('timeLbl').innerHTML = `${label}<small>${sub}</small>`;
   $('slider').value = sv;
@@ -210,11 +210,11 @@ async function loadMeta() {
     const m = await r.json();
     m.t0 = Date.parse(m.start);
     if (!meta || m.path !== meta.path) { meta = m; grids.clear(); loading.clear(); }
-    if (/alınamadı/.test($('status').textContent)) setStatus('');
+    if ($('status').textContent === tx('dataFail')) setStatus('');
     render();
     prefetch();
   } catch {
-    if (!meta) setStatus('Tahmin verisi alınamadı — bağlantını kontrol et');
+    if (!meta) setStatus(tx('dataFail'));
   }
 }
 // seçili anın gerçek zamanı ve veri dosyasındaki (kesirli) saat numarası
@@ -310,9 +310,9 @@ function prefetch() {
       .sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))
       .map((hh) => Math.floor(hIdx(msOf(hh))))
       .filter((h, n, arr) => h >= 0 && h < meta.hours && arr.indexOf(h) === n && !grids.has(h));
-    if (list.length) setStatus('Tahmin verisi yükleniyor…');
+    if (list.length) setStatus(tx('dataLoading'));
     for (let n = 0; n < list.length; n += 3) await Promise.all(list.slice(n, n + 3).map(loadHour));
-    if (/yükleniyor/.test($('status').textContent)) setStatus('');
+    if ($('status').textContent === tx('dataLoading')) setStatus('');
   }, 150);
 }
 let cardsT;
@@ -673,24 +673,21 @@ requestAnimationFrame(frame);
 
 // ═══════════════ HAVA KODLARI ═══════════════
 const WMO = {
-  0: ['☀️', 'Açık'], 1: ['🌤️', 'Az bulutlu'], 2: ['⛅', 'Parçalı bulutlu'], 3: ['☁️', 'Kapalı'],
-  45: ['🌫️', 'Sis'], 48: ['🌫️', 'Kırağılı sis'],
-  51: ['🌦️', 'Çisenti'], 53: ['🌦️', 'Çisenti'], 55: ['🌦️', 'Yoğun çisenti'],
-  56: ['🌧️', 'Donan çisenti'], 57: ['🌧️', 'Donan çisenti'],
-  61: ['🌧️', 'Hafif yağmur'], 63: ['🌧️', 'Yağmur'], 65: ['🌧️', 'Şiddetli yağmur'],
-  66: ['🌧️', 'Donan yağmur'], 67: ['🌧️', 'Donan yağmur'],
-  71: ['🌨️', 'Hafif kar'], 73: ['🌨️', 'Kar'], 75: ['❄️', 'Yoğun kar'], 77: ['🌨️', 'Kar taneleri'],
-  80: ['🌦️', 'Sağanak'], 81: ['🌧️', 'Sağanak'], 82: ['⛈️', 'Şiddetli sağanak'],
-  85: ['🌨️', 'Kar sağanağı'], 86: ['❄️', 'Kar sağanağı'],
-  95: ['⛈️', 'Fırtına'], 96: ['⛈️', 'Dolu'], 99: ['⛈️', 'Dolu'],
+  0: ['☀️', 'w0'], 1: ['🌤️', 'w1'], 2: ['⛅', 'w2'], 3: ['☁️', 'w3'], 45: ['🌫️', 'w45'], 48: ['🌫️', 'w48'],
+  51: ['🌦️', 'w51'], 53: ['🌦️', 'w51'], 55: ['🌦️', 'w55'], 56: ['🌧️', 'w56'], 57: ['🌧️', 'w56'],
+  61: ['🌧️', 'w61'], 63: ['🌧️', 'w63'], 65: ['🌧️', 'w65'], 66: ['🌧️', 'w66'], 67: ['🌧️', 'w66'],
+  71: ['🌨️', 'w71'], 73: ['🌨️', 'w73'], 75: ['❄️', 'w75'], 77: ['🌨️', 'w77'],
+  80: ['🌦️', 'w80'], 81: ['🌧️', 'w80'], 82: ['⛈️', 'w82'], 85: ['🌨️', 'w85'], 86: ['❄️', 'w85'],
+  95: ['⛈️', 'w95'], 96: ['⛈️', 'w96'], 99: ['⛈️', 'w96'],
 };
 const wmo = (c, isDay = 1) => {
-  if (!isDay && (c === 0 || c === 1)) return ['🌙', c ? 'Az bulutlu' : 'Açık'];
-  if (!isDay && c === 2) return ['☁️', 'Parçalı bulutlu'];
-  return WMO[c] || ['🌡️', ''];
+  if (!isDay && (c === 0 || c === 1)) return ['🌙', tx(c ? 'w1' : 'w0')];
+  if (!isDay && c === 2) return ['☁️', tx('w2')];
+  const w = WMO[c];
+  return w ? [w[0], tx(w[1])] : ['🌡️', ''];
 };
 const ARROWS = ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘'];
-const DIRS = ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'];
+const DIRS = tx('dirs');
 const dirIdx = (deg) => Math.round((deg || 0) / 45) % 8;
 
 // ═══════════════ ŞEHİR SICAKLIKLARI ═══════════════
@@ -709,6 +706,11 @@ const CITIES = [
   ['Roma', 41.90, 12.50, 0], ['Berlin', 52.52, 13.40, 0], ['Londra', 51.51, -0.13, 0], ['Paris', 48.86, 2.35, 0],
   ['Moskova', 55.76, 37.62, 0], ['Kiev', 50.45, 30.52, 0],
 ];
+{ // yurt dışı şehir adları telefonun dilinde (Türkiye'deki şehirler kendi adıyla kalır)
+  const FOREIGN = ['Atina', 'Sofya', 'Bükreş', 'Tiflis', 'Bakü', 'Tahran', 'Bağdat', 'Kahire', 'Roma', 'Berlin', 'Londra', 'Paris', 'Moskova', 'Kiev'];
+  const tr = tx('cities');
+  if (tr) for (const c of CITIES) { const k = FOREIGN.indexOf(c[0]); if (k >= 0) c[0] = tr[k]; }
+}
 const cityMarkers = CITIES.map(([name, la, lo]) => L.marker([la, lo], {
   icon: L.divIcon({ className: 'city', html: '', iconSize: [0, 0] }), interactive: false, keyboard: false, title: name,
 }));
@@ -773,7 +775,7 @@ function km(a, b, c, d) {
   return Math.hypot(x, y) * 6371;
 }
 let regionNames = null;
-try { regionNames = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch {}
+try { regionNames = new Intl.DisplayNames([LANG], { type: 'region' }); } catch {}
 const countryName = (cc) => { try { return (regionNames && regionNames.of(cc)) || cc; } catch { return cc; } };
 // Yer bilgisi: { name: ilçe/yer, admin: il, country } — dış servis yok, cihazdaki places.json'dan
 async function placeName(lat, lon) {
@@ -794,7 +796,7 @@ async function placeName(lat, lon) {
   if (near && nd < 60) { info.admin = PL_A[near[5]] || ''; info.country = PL_C[near[4]] ? countryName(PL_C[near[4]]) : ''; }
   if (!best) {
     for (const [n, la, lo] of CITIES) { const d = km(lat, lon, la, lo); if (d < bd) { bd = d; best = n; } }
-    info.name = bd < 60 ? best + ' yakını' : '';
+    info.name = bd < 60 ? tx('near', { n: best }) : '';
   }
   return info;
 }
@@ -808,10 +810,10 @@ function showPlace(info) {
 function updateNow() {
   if (!point || !meta) return;
   const t = curHours(), ms = msOf(t), v = sampleTime(hIdx(ms), point.lat, point.lon);
-  if (!v) { $('fcNow').textContent = 'Yükleniyor…'; return; }
+  if (!v) { $('fcNow').textContent = tx('loading'); return; }
   const [sp, dir] = windOf(v[3], v[4]);
   $('fcNow').textContent = `${Math.round(v[5])}° ${wmo(wxCode(v[0], v[1], v[2]), isDay(point.lat, point.lon, ms))[1]} · ` +
-    `${ARROWS[dirIdx(dir)]} ${DIRS[dirIdx(dir)]} ${Math.round(sp)} km/sa`;
+    `${ARROWS[dirIdx(dir)]} ${DIRS[dirIdx(dir)]} ${Math.round(sp)} ${tx('kmh')}`;
 }
 function renderHours() {
   if (!point) return;
@@ -845,7 +847,7 @@ async function forecast(lat, lon) {
   else if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
   $('fc').classList.add('show');
   $('fcPlace').textContent = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-  $('fcNow').textContent = 'Yükleniyor…';
+  $('fcNow').textContent = tx('loading');
   $('hours').innerHTML = '';
   placeName(lat, lon).then(showPlace);
   point = { lat, lon };
@@ -890,14 +892,14 @@ function gotLocation(p) {
 }
 // Konum sürekli izlenir: ilk konum gelince haritada gösterilir; izin sonradan verilse de konum gelince çalışır.
 function locate(fromUser) {
-  if (!navigator.geolocation) { $('stamp').textContent = 'Konum desteklenmiyor'; return; }
-  if (!me) $('stamp').textContent = 'Konum bulunuyor…';
-  if (watchId !== null) { if (fromUser) toast('Konum bekleniyor — konum servisinin açık olduğundan emin ol', 3500); return; }
+  if (!navigator.geolocation) { $('stamp').textContent = tx('noLoc'); return; }
+  if (!me) $('stamp').textContent = tx('locating');
+  if (watchId !== null) { if (fromUser) toast(tx('locWait'), 3500); return; }
   watchId = navigator.geolocation.watchPosition(gotLocation, (e) => {
     if (e.code !== 1) return;            // geçici hata/zaman aşımı: izlemeye devam
     navigator.geolocation.clearWatch(watchId); watchId = null;
-    if (!me) $('stamp').textContent = '📍 Konumu göstermek için dokun';
-    if (fromUser) toast('Konum izni kapalı — telefon ayarlarından izin ver', 4000);
+    if (!me) $('stamp').textContent = tx('tapLoc');
+    if (fromUser) toast(tx('locDenied'), 4000);
   }, { enableHighAccuracy: true, maximumAge: 600000 });   // GPS dahil tüm kaynaklar (yalnız ağ konumu olmayan cihazlar için)
 }
 const goMe = () => { map.flyTo([me.lat, me.lon], Math.max(map.getZoom(), 8)); forecast(me.lat, me.lon); };
@@ -926,7 +928,7 @@ $('aboutClose').onclick = () => $('about').classList.remove('show');
 $('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
 $('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');
 $('consentBtn').onclick = () => window.WX_ADS && WX_ADS.showPrivacyOptions && WX_ADS.showPrivacyOptions();
-$('appVer').textContent = 'Sürüm 1.1.0';
+$('appVer').textContent = tx('version', { v: '1.2.0' });
 
 // ═══════════════ BAŞLAT ═══════════════
 resetParticles();

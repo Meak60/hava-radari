@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+: Ayarlar > Uygulamalar > Boran > Dil menüsünde seçilebilen diller -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="tr" />
+    <locale android:name="en" />
+    <locale android:name="zh-CN" />
+    <locale android:name="hi" />
+    <locale android:name="es" />
+    <locale android:name="ar" />
+    <locale android:name="fr" />
+    <locale android:name="bn" />
+    <locale android:name="pt" />
+    <locale android:name="ru" />
+</locale-config>

@@ -57,10 +57,10 @@ jobs:
           xcrun simctl list devices available | grep "$DEV"
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl location "$DEV" set 39.93,32.86 || true
-          xcrun simctl privacy "$DEV" grant location-always io.github.meak60.havaradari || true
+          xcrun simctl privacy "$DEV" grant location-always boran.hava.durumu || true
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/App.app
           mkdir -p ../ekran
-          xcrun simctl launch "$DEV" io.github.meak60.havaradari
+          xcrun simctl launch "$DEV" boran.hava.durumu
           sleep 45; xcrun simctl io "$DEV" screenshot ../ekran/ios-1.png
           sleep 20; xcrun simctl io "$DEV" screenshot ../ekran/ios-2.png
 

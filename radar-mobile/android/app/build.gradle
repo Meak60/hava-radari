@@ -23,10 +23,10 @@ android {
     namespace = "io.github.meak60.havaradari"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.meak60.havaradari"
+        applicationId "boran.hava.durumu"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 3
+        versionName "1.2.0"
         // AdMob uygulama kimliği radar-app/config.js içinden okunur (tek yer)
         manifestPlaceholders = [admobAppId: admobAppId()]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

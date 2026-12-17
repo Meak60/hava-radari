@@ -1,0 +1,35 @@
+Boran Clima e Radar
+
+Nuvens, chuva, neve e vento hora a hora por 4 dias num mapa animado.
+
+O Boran mostra nuvens, chuva, neve e vento num mapa animado, hora a hora. Veja num relance quando e onde vai chover ou nevar.
+
+◆ MAPA DE PREVISÃO POR HORA PARA 4 DIAS
+Arraste o controle ou toque em ▶ para ver hoje, amanhã e os dois dias seguintes e acompanhe o movimento das nuvens e da chuva.
+
+◆ CHUVA E NEVE EM CORES DIFERENTES
+A chuva aparece em azul e a neve em rosa. Quanto mais escura a cor, mais forte a precipitação.
+
+◆ FLUXO DE VENTO AO VIVO
+A direção e a força do vento aparecem como linhas em movimento no mapa.
+
+◆ NOTIFICAÇÃO DE CHUVA TODA MANHÃ
+Toda manhã às 07:30 você recebe a previsão do dia para sua localização: quando a chuva ou a neve começa, quanto tempo dura e a temperatura. Desative com um toque.
+
+◆ SUA LOCALIZAÇÃO E PREVISÃO EM QUALQUER PONTO
+A barra superior mostra onde você está (país · estado · cidade). Toque em qualquer lugar do mapa para ver temperatura, condição do tempo, nuvens, chuva e vento hora a hora.
+
+◆ MAPA DE SATÉLITE E NOTURNO
+Alterne entre imagem de satélite e mapa das luzes noturnas.
+
+◆ CELULAR E TABLET, 10 IDIOMAS
+Funciona em celulares e tablets, na vertical e na horizontal. Abre no idioma do seu telefone.
+
+◆ LEVE E RESPEITA SUA PRIVACIDADE
+Sem conta. Sua localização é usada só no seu telefone e nunca é enviada a um servidor.
+
+Fontes de dados: previsões geradas pelo modelo numérico NOAA GFS; mapa de satélite da NASA GIBS, fronteiras da Natural Earth e nomes de lugares do GeoNames (CC BY 4.0). A NOAA e a NASA não endossam nem aprovam este app.
+
+Observação: as previsões são geradas automaticamente e são apenas informativas. Para decisões de segurança, siga os alertas oficiais do serviço meteorológico do seu país.
+
+O app é gratuito e contém anúncios.

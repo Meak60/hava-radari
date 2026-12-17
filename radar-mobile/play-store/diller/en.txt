@@ -1,0 +1,35 @@
+Boran Weather & Radar
+
+Clouds, rain, snow and wind hour by hour for 4 days on an animated map.
+
+Boran shows clouds, rain, snow and wind on an animated map, hour by hour. See at a glance when and where the rain or snow is coming.
+
+◆ 4-DAY HOURLY FORECAST MAP
+Move the slider or press ▶ to play today, tomorrow and the next two days, and watch clouds and precipitation move.
+
+◆ RAIN AND SNOW IN DIFFERENT COLORS
+Rain is shown in blue, snow in pink. The darker the color, the heavier the precipitation.
+
+◆ LIVE WIND FLOW
+Wind direction and strength appear as flowing lines on the map.
+
+◆ MORNING PRECIPITATION NOTIFICATION
+Every morning at 07:30 you get the day's outlook for your location: when rain or snow starts, how long it lasts and the temperature range. Turn it off with one tap.
+
+◆ YOUR LOCATION AND POINT FORECAST
+The top bar shows where you are (country · region · town). Tap anywhere on the map for hourly temperature, conditions, cloud cover, precipitation and wind at that point.
+
+◆ SATELLITE AND NIGHT MAP
+Switch between satellite imagery and the night-lights map.
+
+◆ PHONE AND TABLET, 10 LANGUAGES
+Works on phones and tablets, in portrait and landscape. Opens in your phone's language.
+
+◆ LIGHT AND PRIVATE
+No account needed. Your location is used only on your phone and is never sent to a server.
+
+Data sources: forecasts are produced from the NOAA GFS numerical weather model; satellite map from NASA GIBS, country borders from Natural Earth, place names from GeoNames (CC BY 4.0). NOAA and NASA do not endorse or approve this app.
+
+Note: forecasts are generated automatically and are for information only. For safety-critical decisions, follow your national weather service's official warnings.
+
+The app is free and contains ads.

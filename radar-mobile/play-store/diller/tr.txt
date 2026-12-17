@@ -1,0 +1,35 @@
+Boran Hava Durumu ve Radar
+
+Bulut, yağmur, kar ve rüzgar 4 gün boyunca saat saat, animasyonlu haritada.
+
+Boran; bulutları, yağmuru, karı ve rüzgarı harita üzerinde saat saat, animasyonlu olarak gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
+
+◆ 4 GÜNLÜK SAATLİK TAHMİN HARİTASI
+Bugün, yarın ve sonraki iki gün için kaydırıcıyı hareket ettirin ya da ▶ ile oynatın; bulutların ve yağış alanlarının nasıl ilerlediğini izleyin.
+
+◆ YAĞMUR VE KAR AYRI RENKTE
+Yağmur maviyle, kar pembeyle gösterilir. Renk koyulaştıkça yağış şiddetlenir.
+
+◆ CANLI RÜZGAR AKIŞI
+Rüzgarın yönü ve gücü haritada akan çizgilerle görünür.
+
+◆ HER SABAH YAĞIŞ BİLDİRİMİ
+Her sabah 07:30'da bulunduğunuz yer için günün planı gelir: kar ya da yağmur ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Tek dokunuşla kapatılabilir.
+
+◆ BULUNDUĞUNUZ YER VE NOKTA TAHMİNİ
+Üst çubukta bulunduğunuz yer yazar (ör. Türkiye · Tokat · Erbaa). Haritada herhangi bir yere dokunun: o nokta için saatlik sıcaklık, hava durumu, bulut, yağış ve rüzgar bilgisi gelir.
+
+◆ UYDU VE GECE HARİTASI
+Uydu görüntüsü ile gece ışıkları haritası arasında geçiş yapın.
+
+◆ TELEFON VE TABLET, 10 DİL
+Telefonda ve tablette, dikey ve yatay kullanıma uygun. Telefonunuzun dilinde açılır.
+
+◆ HAFİF VE GİZLİLİĞE SAYGILI
+Hesap gerekmez. Konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
+
+Veri kaynakları: Tahminler NOAA GFS sayısal hava modelinden üretilir; uydu haritası NASA GIBS'ten, ülke sınırları Natural Earth'ten, yer adları GeoNames'ten (CC BY 4.0) gelir. NOAA ve NASA bu uygulamayı desteklemez veya onaylamaz.
+
+Not: Tahminler otomatik üretilir ve bilgilendirme amaçlıdır. Can ve mal güvenliğini ilgilendiren durumlarda resmi meteoroloji uyarılarını esas alın.
+
+Uygulama ücretsizdir ve reklam içerir.

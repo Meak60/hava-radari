@@ -31,21 +31,20 @@
     const wet = samples.filter((s) => s.v[0] >= 0.2);
     const tmin = Math.round(Math.min(...samples.map((s) => s.v[5]))), tmax = Math.round(Math.max(...samples.map((s) => s.v[5])));
     const temps = `${tmin}° / ${tmax}°`;
+    const who = loc.name ? loc.name + (LANG === 'zh' ? '：' : ': ') : '';
     if (!wet.length) {
       const cloud = samples.reduce((a, s) => a + s.v[2], 0) / samples.length;
-      const sky = cloud < 0.25 ? 'açık' : cloud < 0.6 ? 'parçalı bulutlu' : 'bulutlu';
       const ic = cloud < 0.25 ? '☀️' : cloud < 0.6 ? '⛅' : '☁️';
-      return { title: `${ic} ${loc.name ? loc.name + ': ' : ''}bugün yağış beklenmiyor`, body: `Hava ${sky}. Sıcaklık ${temps}.` };
+      return { title: `${ic} ${who}${tx('nDry')}`, body: `${tx(cloud < 0.25 ? 'nSky0' : cloud < 0.6 ? 'nSky1' : 'nSky2')} ${tx('nTemp', { t: temps })}` };
     }
     const snow = wet.filter((s) => s.v[1] > 0.5).length >= wet.length / 2;
     const total = wet.reduce((a, s) => a + s.v[0] * 3, 0);
     const from = wet[0].h, to = Math.min(24, wet[wet.length - 1].h + 3);
-    const kind = snow ? 'Kar' : 'Yağmur';
-    const amount = total < 1 ? 'hafif' : `toplam ~${Math.round(total)} mm`;
+    const amount = total < 1 ? tx('nLight') : tx('nTotal', { n: Math.round(total) });
     const strong = Math.max(...wet.map((s) => s.v[0])) >= (snow ? 1.5 : 4);
     return {
-      title: `${snow ? '❄️' : '🌧️'} ${loc.name ? loc.name + ': ' : ''}bugün ${kind.toLowerCase()} var`,
-      body: `${kind} ${pad(from)}:00–${pad(to % 24)}:00 arası${strong ? ', yer yer kuvvetli' : ''} (${amount}). Sıcaklık ${temps}.`,
+      title: `${snow ? '❄️' : '🌧️'} ${who}${tx(snow ? 'nSnow' : 'nRain')}`,
+      body: `${tx(snow ? 'nSnowBody' : 'nRainBody', { a: pad(from) + ':00', b: pad(to % 24) + ':00', s: strong ? tx('nStrong') : '', m: amount })} ${tx('nTemp', { t: temps })}`,
     };
   }
 
@@ -68,7 +67,7 @@
         const info = await placeName(loc.lat, loc.lon);
         loc.name = (info && (info.name || info.admin)) || '';
       }
-      try { await LN.createChannel({ id: 'gunluk', name: 'Günlük yağış', description: 'Her sabah günün yağmur/kar planı', importance: 3 }); } catch {}
+      try { await LN.createChannel({ id: 'gunluk', name: tx('chName'), description: tx('chDesc'), importance: 3 }); } catch {}
       const pending = await LN.getPending();
       const old = (pending.notifications || []).filter((n) => n.id >= BASE_ID && n.id < BASE_ID + 10).map((n) => ({ id: n.id }));
       if (old.length) await LN.cancel({ notifications: old });

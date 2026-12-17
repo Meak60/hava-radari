@@ -46,7 +46,7 @@ Apple Developer Program (yıllık 99 $) gerekir.
 - Ya da web sürümünü kullan: siteyi yayınla (bkz. `../radar-app/KURULUM.md`), Safari → Paylaş → **Ana Ekrana Ekle**.
 
 ## Ayarlar
-- Uygulama kimliği (paket adı): `io.github.meak60.havaradari` — Play'e yüklendikten sonra değiştirilemez.
+- Uygulama kimliği (paket adı): `boran.hava.durumu` (Play Console'daki uygulamayla aynı) — değiştirilemez. Kod paketi (namespace) `io.github.meak60.havaradari` olarak kalır; kullanıcıya görünmez.
 - Reklam kimlikleri: `../radar-app/config.js` → `WX_ADMOB`
 - Uygulama adı: "Boran Hava Durumu" (ana ekranda "Boran")
 - Konum izinleri: Android `AndroidManifest.xml`, iOS `Info.plist` (`NSLocationWhenInUseUsageDescription`)

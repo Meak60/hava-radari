@@ -1,0 +1,35 @@
+Boran Météo et Radar
+
+Nuages, pluie, neige et vent heure par heure sur 4 jours, carte animée.
+
+Boran affiche les nuages, la pluie, la neige et le vent sur une carte animée, heure par heure. Voyez d'un coup d'œil quand et où arrive la pluie ou la neige.
+
+◆ CARTE DE PRÉVISIONS HORAIRES SUR 4 JOURS
+Déplacez le curseur ou appuyez sur ▶ pour aujourd'hui, demain et les deux jours suivants, et suivez les nuages et les précipitations.
+
+◆ PLUIE ET NEIGE DE COULEURS DIFFÉRENTES
+La pluie est en bleu, la neige en rose. Plus la couleur est foncée, plus c'est intense.
+
+◆ FLUX DE VENT EN DIRECT
+La direction et la force du vent apparaissent sous forme de lignes en mouvement.
+
+◆ NOTIFICATION DE PRÉCIPITATIONS CHAQUE MATIN
+Chaque matin à 07:30, la prévision du jour pour votre position : début de la pluie ou de la neige, durée et températures. Désactivable d'un geste.
+
+◆ VOTRE POSITION ET PRÉVISION EN UN POINT
+La barre du haut indique où vous êtes (pays · région · ville). Touchez n'importe quel point de la carte pour voir température, temps, nuages, précipitations et vent heure par heure.
+
+◆ CARTE SATELLITE ET DE NUIT
+Passez de l'image satellite à la carte des lumières nocturnes.
+
+◆ TÉLÉPHONE ET TABLETTE, 10 LANGUES
+Fonctionne sur téléphone et tablette, en portrait et en paysage. S'ouvre dans la langue de votre téléphone.
+
+◆ LÉGÈRE ET RESPECTUEUSE DE LA VIE PRIVÉE
+Aucun compte. Votre position n'est utilisée que sur votre téléphone et n'est jamais envoyée à un serveur.
+
+Sources : prévisions issues du modèle numérique NOAA GFS ; carte satellite de NASA GIBS, frontières de Natural Earth, noms de lieux de GeoNames (CC BY 4.0). La NOAA et la NASA ne soutiennent ni n'approuvent cette application.
+
+Remarque : les prévisions sont générées automatiquement et fournies à titre indicatif. Pour toute décision de sécurité, suivez les alertes officielles de votre service météo.
+
+L'application est gratuite et contient des annonces.

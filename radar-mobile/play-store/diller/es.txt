@@ -1,0 +1,35 @@
+Boran: Tiempo y Radar
+
+Nubes, lluvia, nieve y viento hora a hora durante 4 días en un mapa animado.
+
+Boran muestra nubes, lluvia, nieve y viento en un mapa animado, hora a hora. Ve de un vistazo cuándo y dónde llegará la lluvia o la nieve.
+
+◆ MAPA DE PRONÓSTICO POR HORAS A 4 DÍAS
+Mueve el control deslizante o pulsa ▶ para ver hoy, mañana y los dos días siguientes, y observa cómo avanzan las nubes y la precipitación.
+
+◆ LLUVIA Y NIEVE EN COLORES DISTINTOS
+La lluvia se muestra en azul y la nieve en rosa. Cuanto más oscuro, más intensa.
+
+◆ FLUJO DE VIENTO EN VIVO
+La dirección y la fuerza del viento aparecen como líneas en movimiento.
+
+◆ AVISO DE PRECIPITACIÓN CADA MAÑANA
+Cada mañana a las 07:30 recibes la previsión del día para tu ubicación: cuándo empieza la lluvia o la nieve, cuánto dura y la temperatura. Se desactiva con un toque.
+
+◆ TU UBICACIÓN Y PRONÓSTICO PUNTUAL
+La barra superior muestra dónde estás (país · región · localidad). Toca cualquier punto del mapa para ver temperatura, estado del cielo, nubes, precipitación y viento hora a hora.
+
+◆ MAPA SATELITAL Y NOCTURNO
+Cambia entre imagen satelital y mapa de luces nocturnas.
+
+◆ MÓVIL Y TABLET, 10 IDIOMAS
+Funciona en móviles y tablets, en vertical y horizontal. Se abre en el idioma de tu teléfono.
+
+◆ LIGERA Y RESPETUOSA CON TU PRIVACIDAD
+Sin cuentas. Tu ubicación solo se usa en tu teléfono y nunca se envía a ningún servidor.
+
+Fuentes de datos: los pronósticos se generan con el modelo numérico NOAA GFS; mapa satelital de NASA GIBS, fronteras de Natural Earth y nombres de lugares de GeoNames (CC BY 4.0). La NOAA y la NASA no respaldan ni aprueban esta aplicación.
+
+Nota: los pronósticos se generan automáticamente y son solo informativos. Para decisiones de seguridad, sigue los avisos oficiales de tu servicio meteorológico.
+
+La aplicación es gratuita y contiene anuncios.
