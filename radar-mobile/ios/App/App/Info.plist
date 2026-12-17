@@ -53,7 +53,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-5181790773409931~5753752379</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>This permission is used to show you more relevant ads. The app stays free even if you don&apos;t allow it.</string>
 	<key>SKAdNetworkItems</key>

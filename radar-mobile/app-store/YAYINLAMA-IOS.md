@@ -24,7 +24,7 @@ Mac gerekmez: derleme Codemagic'in bulut Mac'inde yapılır (`codemagic.yaml`, d
    - Açıldıktan sonra *Uygulama Bilgileri → Apple Kimliği* sayısını `codemagic.yaml` içindeki `APP_STORE_APPLE_ID` satırına yaz.
 3. **(Birlikte)** App Store Connect → Kullanıcılar ve Erişim → Entegrasyonlar → **App Store Connect API** bölümünden "App Manager" yetkili bir anahtar oluştur. `.p8` dosyasını yalnızca **sen** indir ve Codemagic'e sen yükle; bu dosya gizli bir anahtardır.
 4. **(Sen)** codemagic.io'ya GitHub hesabınla gir ve bu depoyu ekle. Ardından Team → Integrations → Developer Portal bölümüne API anahtarını **boran_asc** adıyla ekle.
-5. **(Birlikte)** AdMob'da iOS uygulaması oluştur (Boran Hava Durumu, iOS) ve bir "Alt banner" reklam birimi ekle. Çıkan iki kimliği `radar-app/config.js` → `iosAppId` / `iosBanner` alanlarına yaz. Derleme, `Info.plist` dosyasını otomatik günceller.
+5. **(Tamam)** AdMob'da iOS uygulaması (`~5753752379`) ve "Alt banner" birimi oluşturuldu; kimlikler `radar-app/config.js` içinde.
 6. **(Codemagic)** "ios-appstore" iş akışını başlat. Derlenen uygulama TestFlight'a otomatik yüklenir.
 7. **(Sen)** iPhone'da TestFlight uygulamasıyla dene.
 8. **(Birlikte)** Mağaza sayfasını doldur (aşağıdaki cevaplar). Ardından **İncelemeye gönder**; son onay senin.

@@ -13,14 +13,14 @@ window.WX_OBS = false;
 window.WX_ESRI_KEY = '';
 
 // ── Reklam (AdMob) ── Sadece Android/iOS uygulamasında çalışır; web sürümünde reklam yok.
-// Android: gerçek kimlikler (AdMob uygulaması "Boran Hava Durumu"). iOS: hâlâ Google'ın DENEME kimlikleri.
+// Android ve iOS: gerçek kimlikler (AdMob uygulamaları "Boran Hava Durumu" Android / iOS).
 // AdMob hesabı açılınca SADECE bu 4 satır kendi kimliklerinle değiştirilir (Android uygulama kimliği ~ işaretli,
 // reklam birimi kimliği / işaretli). Derleme bu dosyadan okur; başka bir yere yazmak gerekmez.
 window.WX_ADMOB = {
   androidAppId:  'ca-app-pub-5181790773409931~6996882984',
   androidBanner: 'ca-app-pub-5181790773409931/1069080529',
-  iosAppId:      'ca-app-pub-3940256099942544~1458002511',   // iOS'ta ayrıca ios/App/App/Info.plist → GADApplicationIdentifier
-  iosBanner:     'ca-app-pub-3940256099942544/2934735716',
+  iosAppId:      'ca-app-pub-5181790773409931~5753752379',   // iOS derlemesi (Codemagic) bunu Info.plist → GADApplicationIdentifier'a yazar
+  iosBanner:     'ca-app-pub-5181790773409931/3750726368',
 };
 
 // Gizlilik politikası (Play Store'a da bu adres yazılır)
