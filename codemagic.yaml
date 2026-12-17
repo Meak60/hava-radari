@@ -21,7 +21,7 @@ workflows:
         XCODE_PROJECT: radar-mobile/ios/App/App.xcodeproj
         XCODE_SCHEME: App
         INFO_PLIST: radar-mobile/ios/App/App/Info.plist
-        APP_STORE_APPLE_ID: 0   # App Store Connect → Uygulama Bilgileri → "Apple Kimliği" (uygulama açılınca yazılacak)
+        APP_STORE_APPLE_ID: 6848788857   # App Store Connect → Uygulama Bilgileri → "Apple Kimliği"
     triggering:
       events: []          # yalnızca elle başlatılır
     scripts:

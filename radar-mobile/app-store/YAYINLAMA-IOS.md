@@ -14,8 +14,8 @@ Mac gerekmez: derleme Codemagic'in bulut Mac'inde yapılır (`codemagic.yaml`, d
 | Uygulama simgesi 1024×1024 | `ios/App/App/Assets.xcassets/AppIcon.appiconset/` |
 
 ## Sıra
-1. **(Sen)** Apple Developer Program'a **birey** olarak kaydol ve öde. Mümkünse iPhone'daki *Apple Developer* uygulamasından yap. Ödemeyi kaydolduğun Apple Kimliği ile yap ve adının kimliğindekiyle aynı olmasına dikkat et. Para çekildiği halde üyelik açılmazsa tekrar ödeme yapma; developer.apple.com/contact üzerinden destek kaydı aç.
-2. **(Birlikte)** App Store Connect → Uygulamalar → **+ Yeni Uygulama** bölümünü doldur:
+1. **(Tamam)** Apple Developer Program üyeliği açıldı (birey). Soyadı düzeltme talebi: destek kaydı 103046494272.
+2. **(Tamam)** App Store Connect'te uygulama oluşturuldu: "Boran Hava Durumu ve Radar", Apple Kimliği **6848788857**, paket kimliği `boran.hava.durumu`, SKU `boran-ios`, takım `PZMN5868KA`.
    - Platform: iOS.
    - Ad: Boran Hava Durumu ve Radar.
    - Birincil dil: Türkçe.
