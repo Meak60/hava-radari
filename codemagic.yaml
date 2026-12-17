@@ -1,0 +1,57 @@
+# Codemagic — Boran Hava Durumu iOS derlemesi (bulut Mac'te; Windows'tan Mac'siz yayın için).
+# Gerekenler (bir kez, Codemagic arayüzünde):
+#   1) Teams → Integrations → "Developer Portal": App Store Connect API anahtarı ekle, adı: boran_asc
+#   2) Bu depoyu Codemagic'e bağla; "ios-appstore" iş akışını başlat.
+# Sonuç: imzalanmış .ipa otomatik olarak App Store Connect'e (TestFlight) yüklenir.
+
+workflows:
+  ios-appstore:
+    name: iOS – App Store / TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: boran_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: boran.hava.durumu
+      node: 22
+      xcode: latest
+      vars:
+        XCODE_PROJECT: radar-mobile/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        INFO_PLIST: radar-mobile/ios/App/App/Info.plist
+        APP_STORE_APPLE_ID: 0   # App Store Connect → Uygulama Bilgileri → "Apple Kimliği" (uygulama açılınca yazılacak)
+    triggering:
+      events: []          # yalnızca elle başlatılır
+    scripts:
+      - name: Bağımlılıklar
+        script: cd radar-mobile && npm ci
+      - name: Web dosyalarını ve eklentileri iOS projesine aktar
+        script: cd radar-mobile && npx cap sync ios
+      - name: AdMob uygulama kimliğini config.js'ten al
+        script: |
+          ID=$(node -e "global.window={};require('./radar-app/config.js');process.stdout.write(window.WX_ADMOB.iosAppId)")
+          echo "iOS AdMob kimliği: $ID"
+          /usr/libexec/PlistBuddy -c "Set :GADApplicationIdentifier $ID" "$INFO_PLIST"
+      - name: İmza profilleri
+        script: xcode-project use-profiles
+      - name: Derleme numarasını artır
+        script: |
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          T=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          [ "$T" -gt "$LATEST" ] 2>/dev/null && LATEST=$T
+          cd radar-mobile/ios/App && agvtool new-version -all $((LATEST + 1))
+      - name: IPA derle
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false   # mağazaya gönderim her zaman elle, onayla yapılır

@@ -1,0 +1,4 @@
+/* Boran — iOS izin metinleri */
+"CFBundleDisplayName" = "Boran";
+"NSLocationWhenInUseUsageDescription" = "আপনি যেখানে আছেন সেখানকার আবহাওয়ার পূর্বাভাস দেখাতে আপনার অবস্থান ব্যবহার করা হয়।";
+"NSUserTrackingUsageDescription" = "এই অনুমতি আপনাকে আরও প্রাসঙ্গিক বিজ্ঞাপন দেখাতে ব্যবহৃত হয়। অনুমতি না দিলেও অ্যাপটি বিনামূল্যে থাকে।";

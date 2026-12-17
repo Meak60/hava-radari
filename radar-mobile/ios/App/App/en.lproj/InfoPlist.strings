@@ -1,0 +1,4 @@
+/* Boran — iOS izin metinleri */
+"CFBundleDisplayName" = "Boran";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to show the weather forecast for where you are.";
+"NSUserTrackingUsageDescription" = "This permission is used to show you more relevant ads. The app stays free even if you don't allow it.";
