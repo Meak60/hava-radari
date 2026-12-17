@@ -38,10 +38,12 @@ workflows:
         script: xcode-project use-profiles
       - name: Derleme numarasını artır
         script: |
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          T=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
-          [ "$T" -gt "$LATEST" ] 2>/dev/null && LATEST=$T
-          cd radar-mobile/ios/App && agvtool new-version -all $((LATEST + 1))
+          num() { "$@" 2>/dev/null | grep -Eo '^[0-9]+$' | tail -1; }
+          A=$(num app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID"); A=${A:-0}
+          T=$(num app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID"); T=${T:-0}
+          N=$(( (A > T ? A : T) + 1 ))
+          echo "Yeni derleme numarası: $N"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $N;/g" "$XCODE_PROJECT/project.pbxproj"
       - name: IPA derle
         script: |
           xcode-project build-ipa \
