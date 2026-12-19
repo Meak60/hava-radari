@@ -74,41 +74,32 @@ const show = { cloud: true, rain: true, wind: true, temp: true };
 });
 
 // ═══════════════ ZAMAN ═══════════════
-let mode = 'fc';                // 'obs' = Güncel (gerçek gözlem), 'fc' = tahmin
 let day = 0;                    // 0..3
 let mins = Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) / STEP) * STEP;
-let obsFrames = [], obsIdx = 0; // [{t(ms), path}]
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const hhmm = (m) => pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
-const clock = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 function dayDate(d) { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + d); return x; }
 const day0 = () => dayDate(0).getTime();
 // tahmin dizilerindeki (bugün 00:00'dan itibaren 96 saat) kesirli konum
 function curHours() {
-  const h = mode === 'obs' && obsFrames.length ? (obsFrames[obsIdx].t - day0()) / 3.6e6 : day * 24 + mins / 60;
+  const h = day * 24 + mins / 60;
   return Math.max(0, Math.min(DAYS * 24 - 1, h));
 }
 const hourOf = () => Math.floor(curHours()) % 24;
 
 // Gün sekmeleri
-// Güncel (RainViewer radarı + EUMETSAT uydu) ücretsiz koşullarında ticari kullanıma kapalı;
-// config.js'te WX_OBS = true yapılırsa (kişisel kullanım ya da lisans alındığında) görünür.
-const OBS = window.WX_OBS === true;
-const TABS = [...(OBS ? [{ k: 'obs', label: tx('nowTab') }] : []), ...Array.from({ length: DAYS }, (_, d) => ({
+const TABS = Array.from({ length: DAYS }, (_, d) => ({
   k: d, label: d === 0 ? tx('today') : d === 1 ? tx('tomorrow') : dayDate(d).toLocaleDateString(LOCALE, { weekday: 'short' }),
-}))];
-$('days').innerHTML = TABS.map((t) => `<button class="tab${t.k === 'obs' ? ' obs' : ''}" data-k="${t.k}">${t.label}</button>`).join('');
-$('days').querySelectorAll('.tab').forEach((b) => (b.onclick = () => selectTab(b.dataset.k === 'obs' ? 'obs' : +b.dataset.k)));
+}));
+$('days').innerHTML = TABS.map((t) => `<button class="tab" data-k="${t.k}">${t.label}</button>`).join('');
+$('days').querySelectorAll('.tab').forEach((b) => (b.onclick = () => selectTab(+b.dataset.k)));
 
 function selectTab(k) {
-  const wasMode = mode;
-  if (k === 'obs') { mode = 'obs'; if (!obsFrames.length) toast(tx('radarLoading')); obsIdx = Math.max(0, obsFrames.length - 1); }
-  else { mode = 'fc'; day = k; }
+  day = k;
   $('days').querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.k === String(k)));
-  if (wasMode !== mode || !ticksBuilt) buildTicks();
+  if (!ticksBuilt) buildTicks();
   if (playT) { stopPlay(); startPlay(); }
-  syncObsLayers();
   render();
   if (typeof prefetch === 'function') prefetch();
 }
@@ -121,29 +112,19 @@ function buildTicks() {
   ticksBuilt = true;
   const s = $('slider');
   let html = '';
-  if (mode === 'fc') {
-    sMax = MAXM; s.min = 0; s.max = MAXM; s.step = STEP;
-    for (let m = 0; m <= MAXM; m += 15) {
-      const maj = m % 60 === 0;
-      html += `<i class="${maj ? 'maj' : 'min'}" style="left:${posCss(m)}"></i>`;
-      if (maj) html += `<span data-v="${m / 60}" style="left:${posCss(m)}">${pad2(m / 60)}</span>`;
-    }
-  } else {
-    sMax = Math.max(obsFrames.length - 1, 1); s.min = 0; s.max = sMax; s.step = 1;
-    obsFrames.forEach((f, i) => {
-      const maj = new Date(f.t).getMinutes() % 30 === 0;
-      html += `<i class="${maj ? 'maj' : 'min'}" style="left:${posCss(i)}"></i>`;
-      if (maj) html += `<span data-v="${i}" style="left:${posCss(i)}">${clock(f.t)}</span>`;
-    });
+  sMax = MAXM; s.min = 0; s.max = MAXM; s.step = STEP;
+  for (let m = 0; m <= MAXM; m += 15) {
+    const maj = m % 60 === 0;
+    html += `<i class="${maj ? 'maj' : 'min'}" style="left:${posCss(m)}"></i>`;
+    if (maj) html += `<span data-v="${m / 60}" style="left:${posCss(m)}">${pad2(m / 60)}</span>`;
   }
   $('ticks').innerHTML = html;
 }
 $('slider').oninput = (e) => {
-  if (mode === 'fc') mins = +e.target.value; else obsIdx = +e.target.value;
+  mins = +e.target.value;
   render();
 };
 function shiftMins(dm) {
-  if (mode === 'obs') { obsIdx = Math.max(0, Math.min(obsFrames.length - 1, obsIdx + Math.sign(dm) * (Math.abs(dm) >= 60 ? 6 : 1))); return render(); }
   let m = mins + dm;
   if (m < 0) { if (day > 0) { m += 1440; selectTab(day - 1); } else m = 0; }
   if (m > MAXM) { if (day < DAYS - 1) { m -= 1440; selectTab(day + 1); } else m = MAXM; }
@@ -155,15 +136,14 @@ $('nextM').onclick = () => shiftMins(STEP);
 $('prevH').onclick = () => shiftMins(-60);
 $('nextH').onclick = () => shiftMins(60);
 
-// Oynat / Durdur (seçili günü ya da son 2 saati döngüde oynatır)
+// Oynat / Durdur (seçili günü döngüde oynatır)
 let playT = null;
 function startPlay() {
   $('playBtn').textContent = '⏸';
   playT = setInterval(() => {
-    if (mode === 'obs') { if (obsFrames.length) obsIdx = (obsIdx + 1) % obsFrames.length; }
-    else mins = mins + 10 > MAXM ? 0 : mins + 10;
+    mins = mins + 10 > MAXM ? 0 : mins + 10;
     render();
-  }, mode === 'obs' ? 550 : 120);
+  }, 120);
 }
 function stopPlay() { clearInterval(playT); playT = null; $('playBtn').textContent = '▶'; }
 $('playBtn').onclick = () => (playT ? stopPlay() : startPlay());
@@ -171,25 +151,18 @@ $('playBtn').onclick = () => (playT ? stopPlay() : startPlay());
 // ═══════════════ ANA ÇİZİM ═══════════════
 let lastCardsKey = '';
 function render() {
-  let label, sub, sv;
-  if (mode === 'obs') {
-    const f = obsFrames[obsIdx];
-    label = f ? clock(f.t) : '--:--'; sub = tx('realRadar'); sv = obsIdx;
-  } else {
-    label = hhmm(mins); sv = mins;
-    sub = dayDate(day).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
-  }
+  const label = hhmm(mins), sv = mins;
+  const sub = dayDate(day).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
   $('timeLbl').innerHTML = `${label}<small>${sub}</small>`;
   $('slider').value = sv;
   const bub = $('bubble'); bub.textContent = label; bub.style.left = posCss(sv);
-  const onV = mode === 'fc' ? Math.floor(mins / 60) : obsIdx;
+  const onV = Math.floor(mins / 60);
   $('ticks').querySelectorAll('span').forEach((s) => s.classList.toggle('on', +s.dataset.v === onV));
 
   buildField();
-  if (mode === 'obs') { pc.style.display = 'none'; showObsFrame(); }
-  else { pc.style.display = ''; drawForecast(); }
+  drawForecast();
   updateCities();
-  const ck = (mode === 'obs' ? 'o' : day) + '|' + hourOf();
+  const ck = day + '|' + hourOf();
   if (ck !== lastCardsKey) { lastCardsKey = ck; renderHours(); } else updateNow();
 }
 
@@ -305,7 +278,7 @@ function prefetch() {
   clearTimeout(prefetchT);
   prefetchT = setTimeout(async () => {
     if (!meta) return;
-    const base = mode === 'obs' ? 0 : day * 24, cur = curHours();
+    const base = day * 24, cur = curHours();
     const list = Array.from({ length: 25 }, (_, k) => base + k)
       .sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))
       .map((hh) => Math.floor(hIdx(msOf(hh))))
@@ -534,73 +507,6 @@ function drawForecast() {
 }
 map.on('moveend', () => render());
 
-// ═══════════════ GÜNCEL: GERÇEK UYDU BULUTLARI + RADAR ═══════════════
-// EUMETSAT MTG 10.5 µm kızılötesi görüntü. Soğuk/yüksek bulutlar parlak görünür;
-// parlaklığı saydamlığa çevirip yerdeki ısıyı ayıklıyoruz → sadece bulutlar kalır.
-const SatLayer = L.GridLayer.extend({
-  createTile(coords, done) {
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = 256;
-    const z = coords.z, n = 2 ** z, x = ((coords.x % n) + n) % n, R = 20037508.342789244, sz = (2 * R) / n;
-    const minx = -R + x * sz, maxy = R - coords.y * sz;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      const ctx = tile.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const d = ctx.getImageData(0, 0, 256, 256), D = d.data;
-      for (let i = 0; i < D.length; i += 4) {
-        const gv = D[i];
-        // ölçülen aralık: deniz/kara ≈ 60–100, bulutlar ≈ 105–180 (soğudukça parlak)
-        const a = smooth(100, 150, gv);
-        const l = 185 + 70 * smooth(110, 175, gv);
-        D[i] = l; D[i + 1] = l + 2; D[i + 2] = Math.min(255, l + 6); D[i + 3] = a * 235;
-      }
-      ctx.putImageData(d, 0, 0);
-      done(null, tile);
-    };
-    img.onerror = () => done(null, tile);
-    img.src = 'https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap' +
-      '&layers=mtg_fd:ir105_hrfi&styles=mtg_fd:mtg_fd_ir105_hrfi_grayscale&crs=EPSG:3857' +
-      `&bbox=${minx},${maxy - sz},${minx + sz},${maxy}&width=256&height=256&format=image/png&time=${this.options.time}`;
-    return tile;
-  },
-});
-let rvHost = '';
-const radarLayers = new Map(), satLayers = new Map();
-const satKey = (t) => new Date(Math.floor(t / 1800000) * 1800000).toISOString().replace('.000', ''); // 30 dk'lık uydu kareleri
-
-async function loadObs() {
-  try {
-    const j = await (await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' })).json();
-    rvHost = j.host;
-    const was = obsFrames.length;
-    obsFrames = (j.radar?.past || []).map((f) => ({ t: f.time * 1000, path: f.path }));
-    if (mode === 'obs') { if (!was) obsIdx = obsFrames.length - 1; buildTicks(); syncObsLayers(); render(); }
-  } catch { /* gözlem verisi yoksa sadece tahmin çalışır */ }
-}
-function syncObsLayers() {
-  const want = mode === 'obs';
-  const rk = new Set(), sk = new Set();
-  if (want) obsFrames.forEach((f) => { rk.add(f.path); sk.add(satKey(f.t)); });
-  for (const [k, l] of radarLayers) if (!rk.has(k)) { map.removeLayer(l); radarLayers.delete(k); }
-  for (const [k, l] of satLayers) if (!sk.has(k)) { map.removeLayer(l); satLayers.delete(k); }
-  if (!want) return;
-  obsFrames.forEach((f) => {
-    if (!radarLayers.has(f.path)) radarLayers.set(f.path, L.tileLayer(`${rvHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`,
-      { opacity: 0, maxNativeZoom: 7, maxZoom: 12, zIndex: 20, attribution: '© RainViewer' }).addTo(map));
-    const s = satKey(f.t);
-    if (!satLayers.has(s)) satLayers.set(s, new SatLayer({ time: s, opacity: 0, maxNativeZoom: 8, maxZoom: 12, zIndex: 15,
-      attribution: '© EUMETSAT' }).addTo(map));
-  });
-}
-function showObsFrame() {
-  const f = obsFrames[obsIdx];
-  const sk = f ? satKey(f.t) : '';
-  for (const [k, l] of radarLayers) l.setOpacity(show.rain && f && k === f.path ? 0.9 : 0);
-  for (const [k, l] of satLayers) l.setOpacity(show.cloud && k === sk ? 0.95 : 0);
-}
-
 // ═══════════════ RÜZGAR AKIŞI ═══════════════
 const wc = $('wind'), wctx = wc.getContext('2d');
 let particles = [], windOn = true;
@@ -818,7 +724,7 @@ function updateNow() {
 function renderHours() {
   if (!point) return;
   if (!meta) return;
-  const dd = mode === 'obs' ? 0 : day, start = dd * 24, cur = hourOf();
+  const start = day * 24, cur = hourOf();
   updateNow();
   $('hours').innerHTML = Array.from({ length: 24 }, (_, i) => {
     const ms = msOf(start + i), g = grids.get(Math.round(hIdx(ms)));
@@ -834,7 +740,6 @@ function renderHours() {
       </div>`;
   }).join('');
   $('hours').querySelectorAll('.h').forEach((el) => (el.onclick = () => {
-    if (mode === 'obs') selectTab(0);
     mins = +el.dataset.h * 60; render();
   }));
   const sel = $('hours').querySelector('.sel');
@@ -934,7 +839,6 @@ $('appVer').textContent = tx('version', { v: '1.2.0' });
 resetParticles();
 selectTab(0);
 loadMeta();
-if (OBS) { loadObs(); setInterval(loadObs, 5 * 60 * 1000); }
 locate(false);
 setInterval(loadMeta, 15 * 60 * 1000);
 
