@@ -16,7 +16,7 @@ Her saat dosyası 720 × 542 piksellik kayıpsız WebP görüntüdür (RGB, iki 
   <out>/<YYYYMMDDHH>/h000.webp ...     → saat 0 = start
 
 Kullanım:
-  python gfs_build.py --out ../radar-app/gfs                (tamamı: 120 saat)
+  python gfs_build.py --out ../radar-app/gfs                (tamamı: 168 saat)
   python gfs_build.py --out ../radar-app/gfs --hours 30     (deneme için daha az)
 """
 import argparse, datetime as dt, io, json, os, shutil, sys, time, urllib.request, urllib.error
@@ -31,6 +31,8 @@ BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 ECC = threading.Lock()   # eccodes iş parçacığı güvenli değil
 UA = {"User-Agent": "hava-radari-gfs-pipeline/1.0"}
 HOURS_BACK = 12      # UTC 00 öncesi kaç saat (doğudaki saat dilimlerinin gece yarısı için)
+HOURLY_MAX = 120     # GFS'in saatlik dosya verdiği son saat; sonrası 3 saatlik
+MAX_LEAD = 240
 H = 3600
 
 
@@ -64,11 +66,27 @@ def exists(u):
         return False
 
 
-def latest_cycle(need_lead):
+def window_start(run):
+    return run.replace(hour=0) - dt.timedelta(hours=HOURS_BACK)
+
+
+def file_lead(lead):
+    """İstenen saat için okunacak dosya (120'den sonra en yakın önceki 3 saatlik dosya)."""
+    return lead if lead <= HOURLY_MAX else lead - lead % 3
+
+
+def last_lead(run, hours):
+    end = window_start(run) + dt.timedelta(hours=hours - 1)
+    return file_lead(min(MAX_LEAD, int((end - run).total_seconds() // H)))
+
+
+def latest_cycle(hours):
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
     c = now.replace(hour=now.hour - now.hour % 6)
     for _ in range(12):
-        if exists(url(c, need_lead, idx=True)):
+        # NOAA dosyaları sırasız yükleyebiliyor: 120. saati ve sonraki tüm 3 saatlik dosyaları kontrol et
+        need = [min(HOURLY_MAX, last_lead(c, hours))] + list(range(HOURLY_MAX + 3, last_lead(c, hours) + 1, 3))
+        if all(exists(url(c, L, idx=True)) for L in need):
             return c
         c -= dt.timedelta(hours=6)
     sys.exit("Uygun GFS çalıştırması bulunamadı")
@@ -118,11 +136,17 @@ def apcp(cycle, lead, idx):
     acc, t = field(cycle, lead, idx, "APCP", "surface")
     a, b = t.split(" ")[0].split("-")          # "6-9 hour acc fcst" → 6, 9
     a = int(a)
-    if lead - 1 == a:
-        return acc
-    prev_idx = parse_idx(get(url(cycle, lead - 1, idx=True)))
-    prev, _ = field(cycle, lead - 1, prev_idx, "APCP", "surface")
-    return np.maximum(acc - prev, 0)
+    step = step_of(lead)                        # 120. saatten sonra dosyalar 3 saatlik
+    if lead - step == a:
+        return acc / step                       # saat başına mm
+    prev_idx = parse_idx(get(url(cycle, lead - step, idx=True)))
+    prev, _ = field(cycle, lead - step, prev_idx, "APCP", "surface")
+    return np.maximum(acc - prev, 0) / step
+
+
+def step_of(lead):
+    """GFS 0.25° dosya aralığı: 120. saate kadar saatlik, sonrası 3 saatlik."""
+    return 1 if lead <= HOURLY_MAX else 3
 
 
 def down2(a):
@@ -174,18 +198,17 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--hours", type=int, default=120)
+    ap.add_argument("--hours", type=int, default=168)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--keep", type=int, default=2, help="saklanacak eski çalıştırma sayısı")
     ap.add_argument("--skip-if-run", default="", help="yayındaki çalıştırma bu ise hiçbir şey yapma")
     a = ap.parse_args()
 
-    run = latest_cycle(min(120, a.hours))
+    run = latest_cycle(a.hours)
     if a.skip_if_run == run.strftime("%Y-%m-%dT%H:00Z"):
         print("Yayındaki veri zaten güncel:", a.skip_if_run)
         return
-    day = run.replace(hour=0)
-    start = day - dt.timedelta(hours=HOURS_BACK)
+    start = window_start(run)
     print(f"GFS çalıştırması: {run:%Y-%m-%d %HZ}, başlangıç {start:%Y-%m-%d %HZ}, {a.hours} saat")
 
     jobs = []
@@ -197,26 +220,32 @@ def main():
             back = t - dt.timedelta(hours=1)
             cyc = back.replace(hour=back.hour - back.hour % 6)
         lead = int((t - cyc).total_seconds() // H)
-        if lead > 120:
+        if lead > MAX_LEAD:
             break
-        jobs.append((h, cyc, lead))
+        jobs.append((h, cyc, file_lead(lead)))
 
     folder = run.strftime("%Y%m%d%H")
     tmpdir = os.path.join(a.out, folder + ".tmp")
     os.makedirs(tmpdir, exist_ok=True)
 
-    def work(job):
-        h, cyc, lead = job
+    # 120. saatten sonra aynı 3 saatlik dosya birkaç saate yazılır: her dosya bir kez üretilir
+    groups = {}
+    for h, cyc, lead in jobs:
+        groups.setdefault((cyc, lead), []).append(h)
+
+    def work(item):
+        (cyc, lead), hs = item
         png = encode(*build_hour(cyc, lead))
-        with open(os.path.join(tmpdir, f"h{h:03d}.webp"), "wb") as f:
-            f.write(png)
-        return h, len(png)
+        for h in hs:
+            with open(os.path.join(tmpdir, f"h{h:03d}.webp"), "wb") as f:
+                f.write(png)
+        return hs, len(png)
 
     t0, total = time.time(), 0
     with ThreadPoolExecutor(a.workers) as ex:
-        for h, n in ex.map(work, jobs):
-            total += n
-            print(f"  saat {h:3d}  {n/1024:6.0f} KB", flush=True)
+        for hs, n in ex.map(work, groups.items()):
+            total += n * len(hs)
+            print(f"  saat {','.join(str(h) for h in hs):>11}  {n/1024:6.0f} KB", flush=True)
 
     final = os.path.join(a.out, folder)
     if os.path.exists(final):

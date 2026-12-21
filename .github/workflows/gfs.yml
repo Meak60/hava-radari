@@ -11,7 +11,7 @@ name: GFS verisi
 
 on:
   schedule:
-    - cron: "15 4,10,16,22 * * *"   # GFS 00/06/12/18Z çalıştırmaları ~4 saat sonra hazır olur
+    - cron: "15 */3 * * *"   # 3 saatte bir; yeni GFS çalıştırması yoksa hemen biter (kaçan/başarısız çalışmaları telafi eder)
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -60,7 +60,7 @@ jobs:
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
 
       - name: GFS dosyalarını üret
-        run: python gfs-pipeline/gfs_build.py --out site/gfs --hours 120 --workers 12 --keep 1 --skip-if-run "${{ steps.cur.outputs.run }}"
+        run: python gfs-pipeline/gfs_build.py --out site/gfs --hours 168 --workers 12 --keep 1 --skip-if-run "${{ steps.cur.outputs.run }}"
 
       - name: Site dosyaları
         if: hashFiles('site/gfs/latest.json') != ''
