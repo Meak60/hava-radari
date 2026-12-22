@@ -2,3 +2,4 @@
 "CFBundleDisplayName" = "Boran Hava Durumu";
 "NSLocationWhenInUseUsageDescription" = "يُستخدم موقعك لعرض توقعات الطقس للمكان الذي تتواجد فيه.";
 "NSUserTrackingUsageDescription" = "يُستخدم هذا الإذن لعرض إعلانات أكثر صلة بك. يظل التطبيق مجانيًا حتى إن لم تسمح بذلك.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "يُستخدم موقعك لعرض توقعات الطقس للمكان الذي تتواجد فيه.";
