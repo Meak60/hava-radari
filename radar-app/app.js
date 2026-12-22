@@ -29,21 +29,59 @@ const BASES = ESRI_KEY ? [
 ];
 const labelLayer = L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}?token=' + ESRI_KEY,
   { pane: 'labels', maxNativeZoom: 13, opacity: 0.9 });
+// Altlık modu: 'auto' (gündüz uydu → gün batımında yavaşça gece haritası), 0 = hep uydu, 1 = hep gece.
+// Otomatikte geçiş Güneş'in ufka göre yüksekliğine bağlı: +6°'de tamamen gündüz, −6°'de (sivil alacakaranlık sonu) tamamen gece.
 let baseIdx = 0;
-function setBase(i) {
-  map.removeLayer(BASES[baseIdx].layer);
-  baseIdx = i;
-  BASES[i].layer.addTo(map).bringToBack();
-  if (BASES[i].labels) labelLayer.addTo(map); else map.removeLayer(labelLayer);
-  if (borderLayer) { if (BASES[i].labels) map.removeLayer(borderLayer); else borderLayer.addTo(map); }
+let baseMode = (() => { try { const v = localStorage.getItem('wx_base'); return v === '0' ? 0 : v === '1' ? 1 : 'auto'; } catch { return 'auto'; } })();
+let nightK = -1;                         // gece haritasının oranı (0 = gündüz … 1 = gece)
+function setNight(k) {
+  k = Math.round(Math.max(0, Math.min(1, k)) * 50) / 50;
+  if (k === nightK) return;
+  nightK = k;
+  const dayL = BASES[0].layer, nightL = BASES[1].layer;
+  if (k < 1) { if (!map.hasLayer(dayL)) dayL.addTo(map); dayL.bringToBack(); } else if (map.hasLayer(dayL)) map.removeLayer(dayL);
+  if (k > 0) { if (!map.hasLayer(nightL)) nightL.addTo(map); nightL.setOpacity(k); } else if (map.hasLayer(nightL)) map.removeLayer(nightL);
+  baseIdx = k >= 0.5 ? 1 : 0;
+  const lab = BASES[baseIdx].labels;
+  if (lab) labelLayer.addTo(map); else map.removeLayer(labelLayer);
+  if (borderLayer) { if (lab) map.removeLayer(borderLayer); else borderLayer.addTo(map); }
 }
-BASES[0].layer.addTo(map); if (BASES[0].labels) labelLayer.addTo(map);
+// Güneşin ufuktan yüksekliği (derece). Yaklaşık formül; birkaç dakikalık hassasiyet yeter.
+function sunElev(lat, lon, ms) {
+  const rad = Math.PI / 180, n = ms / 864e5 - 10957.5;
+  const g = (357.529 + 0.98560028 * n) * rad, q = 280.459 + 0.98564736 * n;
+  const Lm = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = (23.439 - 4e-7 * n) * rad;
+  const dec = Math.asin(Math.sin(e) * Math.sin(Lm));
+  const ra = Math.atan2(Math.cos(e) * Math.sin(Lm), Math.cos(Lm));
+  const ha = (280.46061837 + 360.98564736629 * n + lon) * rad - ra;
+  return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+}
+const darkOf = (el) => Math.max(0, Math.min(1, (6 - el) / 12));
+// Yer: kullanıcının konumu, yoksa haritanın ortası.
+// Harita seçili tahmin saatine göre (ileri bir saate kaydırınca o saatteki karanlık), paneller şu anki gerçek saate göre.
+function sunPlace() { if (typeof me !== 'undefined' && me) return me; const c = map.getCenter(); return { lat: c.lat, lon: c.lng }; }
+function updateNight() {
+  const p = sunPlace();
+  if (baseMode === 'auto') setNight(darkOf(sunElev(p.lat, p.lon, typeof msOf === 'function' ? msOf(curHours()) : Date.now())));
+  else setNight(baseMode);
+  const k = darkOf(sunElev(p.lat, p.lon, Date.now()));
+  const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',');
+  const rs = document.documentElement.style;
+  rs.setProperty('--panel', `rgba(${mix([11, 58, 91], [13, 20, 31])},.94)`);
+  rs.setProperty('--chip', `rgb(${mix([20, 80, 121], [31, 41, 55])})`);
+  rs.setProperty('--muted', `rgb(${mix([165, 195, 217], [148, 163, 184])})`);
+  rs.setProperty('--track', `rgb(${mix([44, 106, 150], [55, 65, 81])})`);
+  document.documentElement.classList.toggle('night', k >= 0.5);
+  const tc = document.querySelector('meta[name=theme-color]');
+  if (tc) tc.content = `rgb(${mix([11, 58, 91], [13, 20, 31])})`;
+}
 if (!ESRI_KEY) map.removeControl(map.attributionControl);   // kaynaklar ve lisanslar Bilgi (ℹ️) ekranında
 
 // Ülke sınırları: Natural Earth (kamu malı), uygulamanın içinde borders.json — dış servis yok.
 map.createPane('borders').style.zIndex = 420;
 map.getPane('borders').style.pointerEvents = 'none';
 let borderLayer = null;
+setNight(baseMode === 'auto' ? 0 : baseMode);   // ilk altlık (gerçek değer konum/saat gelince)
 let PLACES = null, PL_C = [], PL_A = [];  // [ad, enlem, boylam, nüfus, ülke#, il#] — GeoNames, nüfusa göre sıralı
 const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const placeLabels = L.layerGroup().addTo(map);
@@ -55,7 +93,12 @@ fetch('borders.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!(BASES[baseIdx].labels)) borderLayer.addTo(map);
   map.attributionControl.addAttribution(tx('bordersAttr'));
 }).catch(() => {});
-$('layerBtn').onclick = () => { setBase((baseIdx + 1) % BASES.length); toast(tx('mapToast', { n: BASES[baseIdx].name }), 1200); };
+$('layerBtn').onclick = () => {        // Otomatik → Uydu → Gece → Otomatik
+  baseMode = baseMode === 'auto' ? 0 : baseMode === 0 ? 1 : 'auto';
+  try { localStorage.setItem('wx_base', String(baseMode)); } catch { /* yok say */ }
+  updateNight();
+  toast(tx('mapToast', { n: baseMode === 'auto' ? tx('autoMap') : BASES[baseMode].name }), 1500);
+};
 
 function toast(msg, ms = 2500) {
   const t = $('toast'); t.textContent = msg; t.style.display = 'block';
@@ -159,6 +202,7 @@ function render() {
   const onV = Math.floor(mins / 60);
   $('ticks').querySelectorAll('span').forEach((s) => s.classList.toggle('on', +s.dataset.v === onV));
 
+  updateNight();
   buildField();
   drawForecast();
   updateCities();
@@ -833,7 +877,7 @@ $('aboutClose').onclick = () => $('about').classList.remove('show');
 $('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
 $('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');
 $('consentBtn').onclick = () => window.WX_ADS && WX_ADS.showPrivacyOptions && WX_ADS.showPrivacyOptions();
-$('appVer').textContent = tx('version', { v: '1.2.0' });
+$('appVer').textContent = tx('version', { v: '1.2.2' });
 
 // ═══════════════ BAŞLAT ═══════════════
 resetParticles();
@@ -841,6 +885,8 @@ selectTab(0);
 loadMeta();
 locate(false);
 setInterval(loadMeta, 15 * 60 * 1000);
+setInterval(updateNight, 60 * 1000);      // alacakaranlıkta dakika dakika yavaş geçiş
+map.on('moveend', () => { if (!me) updateNight(); });
 
 // Telefon uygulaması (Capacitor) içinde dosyalar zaten cihazda; service worker sadece web sürümünde
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) {
