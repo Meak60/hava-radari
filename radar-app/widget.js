@@ -1,6 +1,6 @@
 // Ana ekran widget'ı için köprü: kayıtlı konum, yer adı, veri adresi ve telefonun dilindeki yazılar
 // yerel BoranWidget eklentisine verilir (yalnız bu cihazda saklanır). Widget veriyi kendisi indirip günceller.
-// Sadece Android uygulamasında (eklenti varsa) çalışır.
+// Android ve iOS uygulamasında (eklenti varsa) çalışır.
 (function () {
   const Cap = window.Capacitor;
   const W = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.BoranWidget;

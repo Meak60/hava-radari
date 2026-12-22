@@ -160,45 +160,56 @@ private func pixels(_ data: Data) -> (bytes: [UInt8], h: Int)? {
     return ok ? (buf, h) : nil
 }
 
-private func fetchNow(_ loc: CLLocation) async throws -> WxNow {
+private func fetchNow(_ loc: CLLocation, base: String, knownName: String?) async throws -> WxNow {
     let cfg = URLSessionConfiguration.ephemeral
     cfg.timeoutIntervalForRequest = 12
     let s = URLSession(configuration: cfg)
-    let (md, _) = try await s.data(from: URL(string: DATA_URL + "latest.json")!)
+    let (md, _) = try await s.data(from: URL(string: base + "latest.json")!)
     guard let meta = try JSONSerialization.jsonObject(with: md) as? [String: Any],
           let start = meta["start"] as? String, let path = meta["path"] as? String, let hours = meta["hours"] as? Int,
           let t0 = ISO8601DateFormatter().date(from: start) else { throw URLError(.cannotParseResponse) }
     let now = Date()
     let hIdx = max(0, min(hours - 1, Int((now.timeIntervalSince(t0) / 3600).rounded())))
-    let (img, _) = try await s.data(from: URL(string: DATA_URL + path + String(format: "h%03d.webp", hIdx))!)
+    let (img, _) = try await s.data(from: URL(string: base + path + String(format: "h%03d.webp", hIdx))!)
     guard let px = pixels(img) else { throw URLError(.cannotDecodeContentData) }
     let la = loc.coordinate.latitude, lo = loc.coordinate.longitude
     let v = sample(px.bytes, px.h, la, lo)
-    var place = ""
-    if let pm = try? await CLGeocoder().reverseGeocodeLocation(loc).first {
+    var place = knownName ?? ""
+    if knownName == nil, let pm = try? await CLGeocoder().reverseGeocodeLocation(loc).first {
         place = pm.locality ?? pm.subAdministrativeArea ?? pm.administrativeArea ?? ""
     }
     return WxNow(at: now, temp: v[5], feels: v.count > 11 ? v[7] : nil, gust: v.count > 11 ? v[6] : nil,
                  code: wxCode(v), day: sunElev(la, lo, now) > -0.833, place: place)
 }
 
-// MARK: - Konum (widget, uygulamanın konum iznini kullanır)
+// MARK: - Konum
+// Önce telefonun konumu denenir (izin bilgisi gelene kadar beklenir); alınamazsa uygulamanın paylaştığı konum kullanılır.
 @MainActor
 private final class Locator: NSObject, CLLocationManagerDelegate {
     private let m = CLLocationManager()
+    private var authCont: CheckedContinuation<Void, Never>?
     private var cont: CheckedContinuation<CLLocation?, Never>?
     func get() async -> CLLocation? {
-        guard m.isAuthorizedForWidgetUpdates else { return nil }
+        m.delegate = self
+        m.desiredAccuracy = kCLLocationAccuracyKilometer
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            authCont = c
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.authDone() }
+        }
+        let st = m.authorizationStatus
+        guard st == .authorizedWhenInUse || st == .authorizedAlways else { return nil }
         if let l = m.location, Date().timeIntervalSince(l.timestamp) < 1800 { return l }
         return await withCheckedContinuation { c in
             cont = c
-            m.delegate = self
-            m.desiredAccuracy = kCLLocationAccuracyKilometer
             m.requestLocation()
             DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.finish(self?.m.location) }
         }
     }
+    private func authDone() { if let c = authCont { authCont = nil; c.resume() } }
     private func finish(_ l: CLLocation?) { if let c = cont { cont = nil; c.resume(returning: l) } }
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor in self.authDone() }
+    }
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         let l = locations.last
         Task { @MainActor in self.finish(l) }
@@ -206,6 +217,30 @@ private final class Locator: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         let l = manager.location
         Task { @MainActor in self.finish(l) }
+    }
+}
+
+/// Uygulamanın paylaştığı ayarlar (widget.js → WidgetBridge): lat, lon, name, url, lang
+private struct Shared {
+    var lat: Double?, lon: Double?, name: String = "", url: String = DATA_URL
+    var feels: String?, kmh: String?, hint: String?, w: [Int: String] = [:]
+    static func load() -> Shared {
+        var r = Shared()
+        guard let s = UserDefaults(suiteName: "group.boran.hava.durumu")?.string(forKey: "cfg"),
+              let o = (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any] else { return r }
+        r.lat = (o["lat"] as? NSNumber)?.doubleValue
+        r.lon = (o["lon"] as? NSNumber)?.doubleValue
+        r.name = o["name"] as? String ?? ""
+        if let u = o["url"] as? String, u.hasPrefix("https://") { r.url = u.hasSuffix("/") ? u : u + "/" }
+        r.hint = o["hint"] as? String
+        if let l = o["lang"] as? [String: Any] {
+            r.feels = l["feels"] as? String
+            r.kmh = l["kmh"] as? String
+            if let w = l["w"] as? [String: Any] {
+                for (k, v) in w { if let i = Int(k), let t = v as? String, !t.isEmpty { r.w[i] = t } }
+            }
+        }
+        return r
     }
 }
 
@@ -236,9 +271,15 @@ struct Provider: TimelineProvider {
         return Date().timeIntervalSince(w.at) < 3 * 3600 ? w : nil
     }
     private func load() async -> Entry {
-        guard let loc = await Locator().get() else { return Entry(date: Date(), now: cached(), note: T.needLoc) }
+        let sh = Shared.load()
+        let shared = (sh.lat != nil && sh.lon != nil) ? CLLocation(latitude: sh.lat!, longitude: sh.lon!) : nil
+        let dev = await Locator().get()
+        guard let loc = dev ?? shared else { return Entry(date: Date(), now: cached(), note: sh.hint ?? T.needLoc) }
+        // Telefonun konumu uygulamadaki konuma yakınsa (10 km) uygulamanın bulduğu yer adı kullanılır
+        var name: String? = nil
+        if let s = shared, !sh.name.isEmpty, dev == nil || dev!.distance(from: s) < 10_000 { name = sh.name }
         do {
-            let w = try await fetchNow(loc)
+            let w = try await fetchNow(loc, base: sh.url, knownName: name)
             if let d = try? JSONEncoder().encode(w) { UserDefaults.standard.set(d, forKey: key) }
             return Entry(date: Date(), now: w, note: nil)
         } catch {
@@ -252,6 +293,7 @@ struct BoranWidgetView: View {
     let entry: Entry
     var body: some View {
         let t = T
+        let sh = Shared.load()
         VStack(alignment: .leading, spacing: 2) {
             Text(entry.now?.place.isEmpty == false ? entry.now!.place : "Boran")
                 .font(.system(size: 12, weight: .bold)).foregroundColor(Color(red: 0.65, green: 0.76, blue: 0.85)).lineLimit(1)
@@ -260,9 +302,9 @@ struct BoranWidgetView: View {
                     Text(icon(n.code, n.day)).font(.system(size: 28))
                     Text("\(Int(n.temp.rounded()))°").font(.system(size: 34, weight: .bold)).foregroundColor(.white)
                 }
-                Text(t.w[n.code == 2 && !n.day ? 2 : n.code] ?? "").font(.system(size: 13)).foregroundColor(.white).lineLimit(2)
+                Text(sh.w[n.code] ?? t.w[n.code] ?? "").font(.system(size: 13)).foregroundColor(.white).lineLimit(2)
                 if let f = n.feels, let g = n.gust {
-                    Text("\(t.feels) \(Int(f.rounded()))° · 💨 \(Int(g.rounded())) \(t.kmh)")
+                    Text("\(sh.feels ?? t.feels) \(Int(f.rounded()))° · 💨 \(Int(g.rounded())) \(sh.kmh ?? t.kmh)")
                         .font(.system(size: 11)).foregroundColor(Color(red: 0.65, green: 0.76, blue: 0.85)).lineLimit(1).minimumScaleFactor(0.7)
                 }
             } else {
