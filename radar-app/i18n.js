@@ -448,6 +448,6 @@ function tx(k, v) {
     const s = tx(el.dataset.i18nTitle); el.title = s; el.setAttribute('aria-label', s);
   });
   const sw = document.getElementById('swNote');
-  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>@capacitor-community/in-app-review</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
+  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>@capacitor-community/in-app-review</b> — MIT · <b>@capacitor/geolocation</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
     `<b>Google Mobile Ads SDK</b> ${tx('swAnd')} <b>User Messaging Platform</b> — ${tx('swG')}. ${tx('swEmoji')}`;
 })();
