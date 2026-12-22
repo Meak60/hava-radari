@@ -21,6 +21,7 @@
     "@capacitor/geolocation": "^9.0.1",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/local-notifications": "^9.0.0",
+    "@capawesome/capacitor-app-update": "^9.0.0",
     "leaflet": "^1.9.4"
   },
   "devDependencies": {

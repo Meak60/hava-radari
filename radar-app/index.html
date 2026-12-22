@@ -175,6 +175,11 @@
   #about .row button, #about .close { width:auto; height:auto; padding:9px 14px; font-size:14px; background:var(--chip); }
   #about .close { position:sticky; top:0; float:right; background:var(--accent); color:#0b2236; font-weight:800; }
   [dir=rtl] #about .close { float:left; }
+  #upd { position:absolute; inset:0; z-index:2100; background:rgba(3,15,26,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #upd .box { background:#0e3350; border-radius:16px; padding:18px 18px 14px; max-width:340px; width:100%; text-align:center; box-shadow:0 6px 30px rgba(0,0,0,.5); color:#dbe7f2; }
+  #upd .ic { font-size:30px; } #upd b { display:block; font-size:17px; margin:4px 0 6px; } #upd p { margin:0 0 14px; font-size:14px; line-height:1.45; color:#b8cbe0; }
+  #upd .row { display:flex; gap:8px; } #upd button { flex:1; width:auto; height:auto; padding:11px 10px; font-size:15px; border-radius:10px; background:var(--chip); color:#dbe7f2; }
+  #upd .go { background:var(--accent); color:#0b2236; font-weight:800; }
 </style>
 </head>
 <body>
@@ -288,5 +293,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
 <script src="notify.js"></script>
 <script src="review.js"></script>
 <script src="widget.js"></script>
+<script src="update.js"></script>
 </body>
 </html>

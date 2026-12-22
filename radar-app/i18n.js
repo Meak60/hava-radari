@@ -298,6 +298,7 @@ ru: {
 // 1.2.2 ekleri: fırtına, hamle, hissedilen, sis, kar kalınlığı, güneş/ay, uyarı bildirimleri, widget
 const I18N_X = {
 tr: {
+  rateApp: "Uygulamayı değerlendir", updTitle: "Yeni sürüm hazır", updText: "Boran Hava Durumu'nun yeni sürümü yayında. Yeni özellikler ve düzeltmeler için güncelle.", updNow: "Güncelle", updLater: "Sonra",
   stormRisk: "Fırtına riski", stormS: "Fırtına", sFeels: "Hissedilen", sGust: "Hamle", sStorm: "Fırtına", sFog: "Sis", sSnowD: "Kar", sHum: "Nem",
   stNo: "Yok", stMid: "Orta", stHigh: "Yüksek", feelsS: "His {t}°", moon: "Ay",
   aStorm: "<b>Fırtına uyarısı:</b> {a}–{b} gök gürültülü sağanak{x}.", aHail: ", dolu olabilir",
@@ -309,6 +310,7 @@ tr: {
   chAlert: "Hava uyarıları", chAlertD: "Fırtına, kuvvetli rüzgar, sis, don ve yağmur başlangıcı",
 },
 en: {
+  rateApp: "Rate the app", updTitle: "Update available", updText: "A new version of Boran Weather is available. Update to get the latest features and fixes.", updNow: "Update", updLater: "Later",
   stormRisk: "Storm risk", stormS: "Storm", sFeels: "Feels like", sGust: "Gusts", sStorm: "Storm", sFog: "Fog", sSnowD: "Snow", sHum: "Humidity",
   stNo: "None", stMid: "Moderate", stHigh: "High", feelsS: "Feels {t}°", moon: "Moon",
   aStorm: "<b>Storm warning:</b> {a}–{b} thunderstorms{x}.", aHail: ", hail possible",
@@ -320,6 +322,7 @@ en: {
   chAlert: "Weather warnings", chAlertD: "Storms, strong wind, fog, frost and rain start",
 },
 zh: {
+  rateApp: "为应用评分", updTitle: "有可用更新", updText: "Boran 天气有新版本。立即更新以获取最新功能和修复。", updNow: "更新", updLater: "稍后",
   stormRisk: "雷暴风险", stormS: "雷暴", sFeels: "体感", sGust: "阵风", sStorm: "雷暴", sFog: "雾", sSnowD: "积雪", sHum: "湿度",
   stNo: "无", stMid: "中", stHigh: "高", feelsS: "体感 {t}°", moon: "月相",
   aStorm: "<b>雷暴预警：</b>{a}–{b} 雷阵雨{x}。", aHail: "，可能有冰雹",
@@ -331,6 +334,7 @@ zh: {
   chAlert: "天气预警", chAlertD: "雷暴、大风、雾、霜冻和降雨开始",
 },
 hi: {
+  rateApp: "ऐप को रेट करें", updTitle: "अपडेट उपलब्ध है", updText: "Boran मौसम का नया संस्करण उपलब्ध है। नई सुविधाओं और सुधारों के लिए अपडेट करें।", updNow: "अपडेट करें", updLater: "बाद में",
   stormRisk: "तूफ़ान का खतरा", stormS: "तूफ़ान", sFeels: "महसूस", sGust: "झोंके", sStorm: "तूफ़ान", sFog: "कोहरा", sSnowD: "बर्फ़", sHum: "नमी",
   stNo: "नहीं", stMid: "मध्यम", stHigh: "अधिक", feelsS: "महसूस {t}°", moon: "चंद्रमा",
   aStorm: "<b>तूफ़ान चेतावनी:</b> {a}–{b} गरज के साथ बौछारें{x}।", aHail: ", ओले संभव",
@@ -342,6 +346,7 @@ hi: {
   chAlert: "मौसम चेतावनियाँ", chAlertD: "तूफ़ान, तेज़ हवा, कोहरा, पाला और बारिश की शुरुआत",
 },
 es: {
+  rateApp: "Valorar la app", updTitle: "Actualización disponible", updText: "Hay una nueva versión de Boran Tiempo. Actualiza para obtener las últimas funciones y correcciones.", updNow: "Actualizar", updLater: "Más tarde",
   stormRisk: "Riesgo de tormenta", stormS: "Tormenta", sFeels: "Sensación", sGust: "Ráfagas", sStorm: "Tormenta", sFog: "Niebla", sSnowD: "Nieve", sHum: "Humedad",
   stNo: "No", stMid: "Media", stHigh: "Alta", feelsS: "Sens. {t}°", moon: "Luna",
   aStorm: "<b>Aviso de tormenta:</b> {a}–{b} tormentas eléctricas{x}.", aHail: ", posible granizo",
@@ -353,6 +358,7 @@ es: {
   chAlert: "Avisos meteorológicos", chAlertD: "Tormentas, viento fuerte, niebla, heladas e inicio de lluvia",
 },
 ar: {
+  rateApp: "قيّم التطبيق", updTitle: "يتوفر تحديث", updText: "يتوفر إصدار جديد من Boran للطقس. حدّث للحصول على أحدث الميزات والإصلاحات.", updNow: "تحديث", updLater: "لاحقًا",
   stormRisk: "خطر العواصف", stormS: "عاصفة", sFeels: "المحسوسة", sGust: "الهبّات", sStorm: "عاصفة", sFog: "ضباب", sSnowD: "ثلج", sHum: "الرطوبة",
   stNo: "لا", stMid: "متوسط", stHigh: "مرتفع", feelsS: "محسوسة {t}°", moon: "القمر",
   aStorm: "<b>تحذير من عاصفة:</b> {a}–{b} زخات رعدية{x}.", aHail: "، مع احتمال البَرَد",
@@ -364,6 +370,7 @@ ar: {
   chAlert: "تحذيرات الطقس", chAlertD: "العواصف والرياح القوية والضباب والصقيع وبدء المطر",
 },
 fr: {
+  rateApp: "Noter l'app", updTitle: "Mise à jour disponible", updText: "Une nouvelle version de Boran Météo est disponible. Mettez à jour pour profiter des dernières fonctionnalités et corrections.", updNow: "Mettre à jour", updLater: "Plus tard",
   stormRisk: "Risque d'orage", stormS: "Orage", sFeels: "Ressenti", sGust: "Rafales", sStorm: "Orage", sFog: "Brouillard", sSnowD: "Neige", sHum: "Humidité",
   stNo: "Aucun", stMid: "Modéré", stHigh: "Élevé", feelsS: "Ress. {t}°", moon: "Lune",
   aStorm: "<b>Alerte orage :</b> {a}–{b} averses orageuses{x}.", aHail: ", grêle possible",
@@ -375,6 +382,7 @@ fr: {
   chAlert: "Alertes météo", chAlertD: "Orages, vent fort, brouillard, gel et début de pluie",
 },
 bn: {
+  rateApp: "অ্যাপটি রেট করুন", updTitle: "আপডেট উপলব্ধ", updText: "Boran আবহাওয়ার নতুন সংস্করণ এসেছে। নতুন ফিচার ও সংশোধনের জন্য আপডেট করুন।", updNow: "আপডেট করুন", updLater: "পরে",
   stormRisk: "ঝড়ের ঝুঁকি", stormS: "ঝড়", sFeels: "অনুভূত", sGust: "দমকা", sStorm: "ঝড়", sFog: "কুয়াশা", sSnowD: "তুষার", sHum: "আর্দ্রতা",
   stNo: "নেই", stMid: "মাঝারি", stHigh: "বেশি", feelsS: "অনুভূত {t}°", moon: "চাঁদ",
   aStorm: "<b>ঝড়ের সতর্কতা:</b> {a}–{b} বজ্রসহ বৃষ্টি{x}।", aHail: ", শিলাবৃষ্টি হতে পারে",
@@ -386,6 +394,7 @@ bn: {
   chAlert: "আবহাওয়া সতর্কতা", chAlertD: "ঝড়, প্রবল বাতাস, কুয়াশা, হিম ও বৃষ্টি শুরু",
 },
 pt: {
+  rateApp: "Avaliar o app", updTitle: "Atualização disponível", updText: "Há uma nova versão do Boran Tempo. Atualize para ter os recursos e correções mais recentes.", updNow: "Atualizar", updLater: "Depois",
   stormRisk: "Risco de tempestade", stormS: "Tempestade", sFeels: "Sensação", sGust: "Rajadas", sStorm: "Tempestade", sFog: "Neblina", sSnowD: "Neve", sHum: "Umidade",
   stNo: "Não", stMid: "Médio", stHigh: "Alto", feelsS: "Sens. {t}°", moon: "Lua",
   aStorm: "<b>Alerta de tempestade:</b> {a}–{b} pancadas com trovoadas{x}.", aHail: ", possível granizo",
@@ -397,6 +406,7 @@ pt: {
   chAlert: "Alertas do tempo", chAlertD: "Tempestades, vento forte, neblina, geada e início da chuva",
 },
 ru: {
+  rateApp: "Оценить приложение", updTitle: "Доступно обновление", updText: "Вышла новая версия Boran Погода. Обновите, чтобы получить новые функции и исправления.", updNow: "Обновить", updLater: "Позже",
   stormRisk: "Риск грозы", stormS: "Гроза", sFeels: "Ощущается", sGust: "Порывы", sStorm: "Гроза", sFog: "Туман", sSnowD: "Снег", sHum: "Влажность",
   stNo: "Нет", stMid: "Средний", stHigh: "Высокий", feelsS: "Ощущ. {t}°", moon: "Луна",
   aStorm: "<b>Штормовое предупреждение:</b> {a}–{b} грозовые ливни{x}.", aHail: ", возможен град",
@@ -448,6 +458,6 @@ function tx(k, v) {
     const s = tx(el.dataset.i18nTitle); el.title = s; el.setAttribute('aria-label', s);
   });
   const sw = document.getElementById('swNote');
-  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>@capacitor-community/in-app-review</b> — MIT · <b>@capacitor/geolocation</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
+  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>@capacitor-community/in-app-review</b> — MIT · <b>@capacitor/geolocation</b> — MIT · <b>@capawesome/capacitor-app-update</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
     `<b>Google Mobile Ads SDK</b> ${tx('swAnd')} <b>User Messaging Platform</b> — ${tx('swG')}. ${tx('swEmoji')}`;
 })();
