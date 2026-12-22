@@ -48,6 +48,7 @@ jobs:
           tail -60 ../xcb.log
           if [ $rc -ne 0 ]; then grep -E "error:|fatal" ../xcb.log | head -25 | sed 's/^/::error::/'; exit $rc; fi
           ls build/Build/Products/Debug-iphonesimulator/App.app
+          ls build/Build/Products/Debug-iphonesimulator/App.app/PlugIns/BoranWidgetExtension.appex
 
       - name: Simülatörde aç ve ekran görüntüsü al
         run: |
