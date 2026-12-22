@@ -107,8 +107,8 @@ function toast(msg, ms = 2500) {
 function setStatus(msg) { const s = $('status'); s.textContent = msg || ''; s.style.display = msg ? 'block' : 'none'; }
 
 // Katman düğmeleri
-const show = { cloud: true, rain: true, wind: true, temp: true };
-[['tCloud', 'cloud'], ['tRain', 'rain'], ['tWind', 'wind'], ['tTemp', 'temp']].forEach(([id, k]) => {
+const show = { cloud: true, rain: true, wind: true, temp: true, storm: true };
+[['tCloud', 'cloud'], ['tRain', 'rain'], ['tWind', 'wind'], ['tTemp', 'temp'], ['tStorm', 'storm']].forEach(([id, k]) => {
   $(id).onclick = () => {
     show[k] = !show[k]; $(id).classList.toggle('on', show[k]);
     if (k === 'wind') wctx.clearRect(0, 0, wc.width, wc.height);
@@ -216,6 +216,7 @@ function render() {
 // istek sınırı yok, harita her yerde ve her yakınlaştırmada aynı anda dolu.
 const DATA_URL = window.WX_DATA_URL || 'gfs/';
 const GW = 720, GA = 361;            // A bölümü: 0.5° (bulut, yağış, kar); B bölümü: 1° (rüzgar, sıcaklık)
+const GC = GA + 181;                 // C bölümü (format 3): 1° görüş, kar kalınlığı, CAPE; B'nin sağ yarısı: hamle, hissedilen, nem
 const KEEP_HOURS = 36;
 let meta = null, lastMetaRetry = 0;
 const grids = new Map(), loading = new Map();
@@ -276,6 +277,7 @@ function loadHour(h) {
 }
 
 // Bir ızgaradan enlem/boylamda tüm değerler: [yağış mm/sa, kar oranı, bulut 0-1, u km/sa, v km/sa, sıcaklık °C]
+// format 3 dosyalarda ayrıca: [6] hamle km/sa, [7] hissedilen °C, [8] nem %, [9] görüş m, [10] kar kalınlığı cm, [11] CAPE J/kg
 function sampleAt(d, lat, lon) {
   lon = ((lon % 360) + 360) % 360;
   lat = Math.max(-90, Math.min(90, lat));
@@ -305,8 +307,26 @@ function sampleAt(d, lat, lon) {
     out[4] += ((d[o + 1] - 128) / 2) * 3.6 * w[k];
     out[5] += (d[o + 2] / 2 - 60) * w[k];
   }
+  if (d.length >= GW * (GC + 181) * 4) {        // format 3: ek alanlar (aynı 1° ağırlıklar)
+    out.push(0, 0, 0, 0, 0, 0);
+    const c0 = GC + i, c1 = GC + i + 1;
+    const qc = [(c0 * GW + j) * 4, (c0 * GW + j1) * 4, (c1 * GW + j) * 4, (c1 * GW + j1) * 4];
+    for (let k = 0; k < 4; k++) {
+      const o = q[k] + 360 * 4, oc = qc[k], sn = d[oc + 1] / 16, ce = d[oc + 2] / 4;
+      out[6] += (d[o] / 4) * 3.6 * w[k];
+      out[7] += (d[o + 1] / 2 - 60) * w[k];
+      out[8] += (d[o + 2] / 2.55) * w[k];
+      out[9] += d[oc] * 100 * w[k];
+      out[10] += sn * sn * w[k];
+      out[11] += ce * ce * w[k];
+    }
+  }
   return out;
 }
+// Fırtına (gök gürültülü sağanak) şiddeti 0..1: konvektif enerji (CAPE) ve yağış birlikte
+const stormK = (v) => (v.length > 11 ? smooth(150, 1200, v[11]) * smooth(0.15, 1.2, v[0]) : 0);
+const stormLvl = (v) => { const k = stormK(v); return k >= 0.55 ? 2 : k >= 0.2 ? 1 : 0; };
+const wxOf = (v) => wxCode(v[0], v[1], v[2], v);
 // Kesirli saatte değer (iki saat arası doğrusal); veri yoksa null
 function sampleTime(hf, lat, lon) {
   const h0 = Math.floor(hf), f = hf - h0, a = grids.get(h0), b = grids.get(h0 + 1);
@@ -370,7 +390,7 @@ function buildField() {
   if (!grids.has(h0) && !grids.has(h0 + 1)) return;
   const R = visibleRange(gridStep()), rows = R.i1 - R.i0 + 1, cols = R.j1 - R.j0 + 1;
   const P = new Float32Array(rows * cols), SF = new Float32Array(rows * cols), C = new Float32Array(rows * cols);
-  const U = new Float32Array(rows * cols), V = new Float32Array(rows * cols);
+  const U = new Float32Array(rows * cols), V = new Float32Array(rows * cols), ST = new Float32Array(rows * cols);
   // uzaktan bakarken hücre alanının ortalaması alınır → küçük kırıntılar yerine yumuşak yağış alanları
   const sub = Math.min(3, Math.round(R.d / 0.5)), off = [];
   for (let a = 0; a < sub; a++) for (let b = 0; b < sub; b++) off.push([(a - (sub - 1) / 2) * R.d / sub, (b - (sub - 1) / 2) * R.d / sub]);
@@ -379,15 +399,20 @@ function buildField() {
     let v = sampleTime(hf, la, lo);
     if (sub > 1) {
       v = v.map(() => 0);
-      for (const [dy, dx] of off) { const w = sampleTime(hf, la + dy, lo + dx); for (let k = 0; k < 6; k++) v[k] += w[k] / off.length; }
+      for (const [dy, dx] of off) { const w = sampleTime(hf, la + dy, lo + dx); for (let k = 0; k < v.length; k++) v[k] += (w[k] || 0) / off.length; }
       v[0] *= 1.6;   // ortalama alınınca seyrelen yağış görünür kalsın
     }
-    P[n] = v[0]; SF[n] = v[1]; C[n] = v[2]; U[n] = v[3]; V[n] = v[4];
+    P[n] = v[0]; SF[n] = v[1]; C[n] = v[2]; U[n] = v[3]; V[n] = v[4]; ST[n] = stormK(v);
   }
-  F = { ...R, rows, cols, P, SF, C, U, V };
+  F = { ...R, rows, cols, P, SF, C, U, V, ST };
 }
 // Hava durumu kodu (WMO benzeri) ve gündüz/gece — simgeler için
-function wxCode(P, SF, C) {
+function wxCode(P, SF, C, v) {
+  if (v && v.length > 11) {
+    const st = stormLvl(v);
+    if (st && SF <= 0.5) return st === 2 ? 96 : 95;   // gök gürültülü sağanak (yüksekte dolu olabilir)
+    if (P < 0.1 && v[9] < 1000) return 45;           // sis
+  }
   if (P >= 0.1) {
     if (SF > 0.5) return P < 0.5 ? 71 : P < 2 ? 73 : 75;
     return P < 0.5 ? 61 : P < 3 ? 63 : 65;
@@ -481,9 +506,9 @@ function drawForecast() {
   const W = Math.ceil(size.x / RES), H = Math.ceil(size.y / RES);
   if (pc.width !== W || pc.height !== H) { pc.width = W; pc.height = H; pc.style.width = W * RES + 'px'; pc.style.height = H * RES + 'px'; }
   const ctx = pc.getContext('2d');
-  if (!F || (!show.cloud && !show.rain)) { ctx.clearRect(0, 0, W, H); pc.style.visibility = 'visible'; return; }
-  if (!buf || buf.n !== W * H) buf = { n: W * H, mm: new Float32Array(W * H), sf: new Float32Array(W * H), ca: new Float32Array(W * H), cl: new Float32Array(W * H) };
-  const { mm, sf, ca, cl } = buf;
+  if (!F || (!show.cloud && !show.rain && !show.storm)) { ctx.clearRect(0, 0, W, H); pc.style.visibility = 'visible'; return; }
+  if (!buf || buf.n !== W * H) buf = { n: W * H, mm: new Float32Array(W * H), sf: new Float32Array(W * H), ca: new Float32Array(W * H), cl: new Float32Array(W * H), st: new Float32Array(W * H) };
+  const { mm, sf, ca, cl, st } = buf;
   const lat = new Float64Array(H), lon = new Float64Array(W), coslat = new Float64Array(H);
   const my = new Float64Array(H);
   for (let y = 0; y < H; y++) {
@@ -498,11 +523,11 @@ function drawForecast() {
   const ppd = 256 * 2 ** map.getZoom() / 360;   // ekran pikseli / boylam derecesi
   const tpd = ppd / TX, k = tpd / 111;           // derece → doku pikseli, km → doku pikseli
   // ızgara konumları satır/sütun başına bir kez hesaplanır (piksel başına nesne üretilmez → akıcı)
-  const FP = F.P, FC = F.C, FS = F.SF, FU = F.U, FV = F.V, cols = F.cols;
+  const FP = F.P, FC = F.C, FS = F.SF, FU = F.U, FV = F.V, FST = F.ST, cols = F.cols;
   const cj = new Int32Array(W), ctx_ = new Float32Array(W);
   for (let x = 0; x < W; x++) { const fj = lon[x] / F.d - F.j0, j = Math.floor(fj); cj[x] = j < 0 || j >= cols - 1 ? -1 : j; ctx_[x] = fj - j; }
-  const doRain = show.rain, doCloud = show.cloud, minP = MIN_MM * 0.3;
-  mm.fill(0); ca.fill(0);
+  const doRain = show.rain, doCloud = show.cloud, doStorm = show.storm, minP = MIN_MM * 0.3;
+  mm.fill(0); ca.fill(0); st.fill(0);
   for (let y = 0; y < H; y++) {
     const fi = lat[y] / F.d - F.i0, i = Math.floor(fi);
     if (i < 0 || i >= F.rows - 1) continue;
@@ -516,6 +541,7 @@ function drawForecast() {
     const Cc = FC[a0] * w0 + FC[a0 + 1] * w1 + FC[a2] * w2 + FC[a2 + 1] * w3;
     // yağış: kenar çizgisi yok, yoğunlukla artan opaklık (yumuşak geçiş)
     if (doRain && P >= minP) { mm[n] = P; sf[n] = FS[a0] * w0 + FS[a0 + 1] * w1 + FS[a2] * w2 + FS[a2 + 1] * w3 || 0; }
+    if (doStorm) st[n] = FST[a0] * w0 + FST[a0 + 1] * w1 + FST[a2] * w2 + FST[a2 + 1] * w3 || 0;
     if (!doCloud || !(Cc > 0.04)) continue;      // bulut yoksa doku hesabı atlanır
     const u = FU[a0] * w0 + FU[a0 + 1] * w1 + FU[a2] * w2 + FU[a2 + 1] * w3 || 0;
     const v = FV[a0] * w0 + FV[a0 + 1] * w1 + FV[a2] * w2 + FV[a2 + 1] * w3 || 0;
@@ -543,6 +569,12 @@ function drawForecast() {
       r = pr * pa + r * a * (1 - pa); g = pg * pa + g * a * (1 - pa); b = pb * pa + b * a * (1 - pa);
       a = pa + a * (1 - pa);
       if (a > 0) { r /= a; g /= a; b /= a; }
+    }
+    if (st[n] > 0.15) {          // fırtına riski: sarı (orta) → kırmızı (yüksek), yağışın üstünde yarı saydam
+      const t = smooth(0.25, 0.7, st[n]), sa = smooth(0.15, 0.45, st[n]) * 0.85;
+      const sr = 250 - 11 * t, sg = 204 - 136 * t, sb = 21 + 47 * t;
+      const na = sa + a * (1 - sa);
+      r = (sr * sa + r * a * (1 - sa)) / na; g = (sg * sa + g * a * (1 - sa)) / na; b = (sb * sa + b * a * (1 - sa)) / na; a = na;
     }
     D[o] = r; D[o + 1] = g; D[o + 2] = b; D[o + 3] = a * 255;
   }
@@ -675,7 +707,7 @@ function updateCities() {
     if (show.temp && g) {
       const v = sampleAt(g, c[1], c[2]), tmp = Math.round(v[5]);
       const cls = tmp <= 0 ? 't-cold' : tmp >= 25 ? 't-warm' : '';
-      html = `<div class="${cls}"><b><span>${wmo(wxCode(v[0], v[1], v[2]), isDay(c[1], c[2], ms))[0]}</span>${tmp}°</b><small>${c[0]}</small></div>`;
+      html = `<div class="${cls}"><b><span>${wmo(wxOf(v), isDay(c[1], c[2], ms))[0]}</span>${tmp}°</b><small>${c[0]}</small></div>`;
     }
     if (m._html !== html) { m._html = html; m.setIcon(L.divIcon({ className: 'city', iconSize: [0, 0], html })); }
     if (!map.hasLayer(m)) m.addTo(map);
@@ -760,29 +792,101 @@ function showPlace(info) {
 function updateNow() {
   if (!point || !meta) return;
   const t = curHours(), ms = msOf(t), v = sampleTime(hIdx(ms), point.lat, point.lon);
-  if (!v) { $('fcNow').textContent = tx('loading'); return; }
+  if (!v) { $('fcNow').textContent = tx('loading'); $('fcStats').innerHTML = ''; return; }
   const [sp, dir] = windOf(v[3], v[4]);
-  $('fcNow').textContent = `${Math.round(v[5])}° ${wmo(wxCode(v[0], v[1], v[2]), isDay(point.lat, point.lon, ms))[1]} · ` +
+  $('fcNow').textContent = `${Math.round(v[5])}° ${wmo(wxOf(v), isDay(point.lat, point.lon, ms))[1]} · ` +
     `${ARROWS[dirIdx(dir)]} ${DIRS[dirIdx(dir)]} ${Math.round(sp)} ${tx('kmh')}`;
+  renderStats(v);
+}
+// Dört kutu: hissedilen, rüzgar hamlesi, fırtına, (sis / kar kalınlığı / nem). Tehlikeli olan turuncu çerçeveli.
+const fmtVis = (m) => (m < 1000 ? Math.round(m / 100) * 100 + ' m' : (m / 1000).toFixed(m < 5000 ? 1 : 0) + ' km');
+function renderStats(v) {
+  if (v.length < 12) { $('fcStats').innerHTML = ''; return; }
+  const box = (k, val, warn) => `<div class="stat${warn ? ' warn' : ''}">${tx(k)}<b>${val}</b></div>`;
+  const st = stormLvl(v), gust = Math.round(v[6]);
+  let last;
+  if (v[9] < 2000) last = box('sFog', fmtVis(v[9]), v[9] < 1000);
+  else if (v[10] >= 2) last = box('sSnowD', Math.round(v[10]) + ' cm', v[10] >= 20);
+  else last = box('sHum', '%' + Math.round(v[8]), false);
+  $('fcStats').innerHTML = box('sFeels', Math.round(v[7]) + '°', v[7] <= -10 || v[7] >= 38) +
+    box('sGust', `${gust} ${tx('kmh')}`, gust >= 50) +
+    box('sStorm', tx(['stNo', 'stMid', 'stHigh'][st]), st > 0) + last;
+}
+// Günün en önemli uyarısı (seçili gün; bugün için şimdiden sonrası). Öncelik: fırtına, rüzgar, kuvvetli yağış/kar, sis, don.
+function dayAlert(samples, step = 1) {
+  const kinds = [
+    ['storm', '⛈️', (v) => stormLvl(v) > 0],
+    ['gust', '💨', (v) => v[6] >= 60],
+    ['heavy', '🌧️', (v) => (v[1] > 0.5 ? v[0] >= 1.5 : v[0] >= 4)],
+    ['fog', '🌫️', (v) => v[9] < 1000],
+    ['frost', '🧊', (v) => v[5] <= -2 && warmDay],
+  ];
+  // don uyarısı yalnız gündüz donun üstüne çıkan günlerde (sürekli donan yerlerde her gün uyarı olmasın)
+  var warmDay = Math.max(...samples.map((x) => x.v[5])) >= 2;
+  for (const [k, ic, test] of kinds) {
+    const hit = samples.filter((x) => test(x.v));
+    if (!hit.length) continue;
+    const a = hit[0].h, b = hit[hit.length - 1].h + step;
+    const vars = { a: pad2(a) + ':00', b: (b > 23 ? '24' : pad2(b)) + ':00' };
+    if (k === 'storm') vars.x = hit.some((x) => stormLvl(x.v) === 2) ? tx('aHail') : '';
+    if (k === 'gust') vars.n = Math.round(Math.max(...hit.map((x) => x.v[6])));
+    if (k === 'heavy' && hit.filter((x) => x.v[1] > 0.5).length > hit.length / 2) vars.snow = 1;
+    if (k === 'fog') vars.n = fmtVis(Math.min(...hit.map((x) => x.v[9])));
+    if (k === 'frost') vars.n = Math.round(Math.min(...hit.map((x) => x.v[5])));
+    const key = k === 'heavy' ? (vars.snow ? 'aSnow' : 'aRain') : 'a' + k[0].toUpperCase() + k.slice(1);
+    return { kind: k, ic, a, b, text: tx(key, vars) };
+  }
+  return null;
+}
+// Güneşin doğuş/batış saati (yerel saat, dakika) — gün içinde ufku (−0.833°) kestiği an
+function sunTimes(lat, lon, d) {
+  const t0 = dayDate(d).getTime(), el = (m) => sunElev(lat, lon, t0 + m * 6e4) + 0.833;
+  let rise = null, set = null, prev = el(0);
+  for (let m = 10; m <= 1440; m += 10) {
+    const cur = el(m);
+    if (prev < 0 && cur >= 0 && rise === null) rise = m - 10 + 10 * (-prev / (cur - prev));
+    if (prev >= 0 && cur < 0 && set === null) set = m - 10 + 10 * (prev / (prev - cur));
+    prev = cur;
+  }
+  return [rise, set];
+}
+// Ay evresi: yaş (gün) → simge ve aydınlık oranı
+function moonOf(ms) {
+  const P = 29.530588853, age = (((ms - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % P + P) % P;
+  return { ic: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.round(age / P * 8) % 8], ill: Math.round((1 - Math.cos(2 * Math.PI * age / P)) / 2 * 100) };
+}
+function renderSun() {
+  if (!point) return;
+  const [r, s] = sunTimes(point.lat, point.lon, day), mo = moonOf(dayDate(day).getTime() + 12 * 3.6e6);
+  const hm = (m) => (m === null ? '—' : hhmm(Math.round(m) % 1440));
+  $('fcSun').textContent = `🌅 ${hm(r)} · 🌇 ${hm(s)} · ${mo.ic} ${tx('moon')} %${mo.ill}`;
 }
 function renderHours() {
   if (!point) return;
   if (!meta) return;
   const start = day * 24, cur = hourOf();
   updateNow();
+  const samples = [], nowH = day === 0 ? new Date().getHours() : 0;
   $('hours').innerHTML = Array.from({ length: 24 }, (_, i) => {
     const ms = msOf(start + i), g = grids.get(Math.round(hIdx(ms)));
     if (!g) return `<div class="h${i === cur ? ' sel' : ''}" data-h="${i}"><div>${pad2(i)}:00</div><div class="ic">·</div><b>…</b></div>`;
-    const v = sampleAt(g, point.lat, point.lon), [sp, dir] = windOf(v[3], v[4]);
-    return `<div class="h${i === cur ? ' sel' : ''}" data-h="${i}">
+    const v = sampleAt(g, point.lat, point.lon), [sp, dir] = windOf(v[3], v[4]), x = v.length > 11;
+    if (x && i >= nowH) samples.push({ h: i, v });
+    const gusty = x && v[6] >= 40;
+    return `<div class="h${i === cur ? ' sel' : ''}${x && stormLvl(v) ? ' storm' : ''}" data-h="${i}">
         <div>${pad2(i)}:00</div>
-        <div class="ic">${wmo(wxCode(v[0], v[1], v[2]), isDay(point.lat, point.lon, ms))[0]}</div>
+        <div class="ic">${wmo(wxOf(v), isDay(point.lat, point.lon, ms))[0]}</div>
         <b>${Math.round(v[5])}°</b>
-        <div class="p">${Math.round(v[2] * 100)}% ☁</div>
-        <div>${v[0] >= 0.1 ? v[0].toFixed(1) + 'mm' : '&nbsp;'}</div>
-        <div style="color:#a5c3d9">${ARROWS[dirIdx(dir)]} ${Math.round(sp)}</div>
+        <div class="f">${x ? tx('feelsS', { t: Math.round(v[7]) }) : Math.round(v[2] * 100) + '% ☁'}</div>
+        <div class="p">${v[0] >= 0.1 ? v[0].toFixed(1) + ' mm' : '&nbsp;'}</div>
+        <div class="${gusty ? 'g' : 'wd'}">${gusty ? '💨 ' + Math.round(v[6]) : ARROWS[dirIdx(dir)] + ' ' + Math.round(sp)}</div>
       </div>`;
   }).join('');
+  const al = samples.length ? dayAlert(samples) : null;
+  $('fcAlert').innerHTML = al ? `<span>${al.ic}</span><span>${al.text}</span>` : '';
+  $('fcAlert').classList.toggle('show', !!al);
+  renderSun();
+  if (window.WX_WIDGET) WX_WIDGET.refresh();
   $('hours').querySelectorAll('.h').forEach((el) => (el.onclick = () => {
     mins = +el.dataset.h * 60; render();
   }));

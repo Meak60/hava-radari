@@ -295,6 +295,121 @@ ru: {
 },
 };
 
+// 1.2.2 ekleri: fırtına, hamle, hissedilen, sis, kar kalınlığı, güneş/ay, uyarı bildirimleri, widget
+const I18N_X = {
+tr: {
+  stormRisk: "Fırtına riski", stormS: "Fırtına", sFeels: "Hissedilen", sGust: "Hamle", sStorm: "Fırtına", sFog: "Sis", sSnowD: "Kar", sHum: "Nem",
+  stNo: "Yok", stMid: "Orta", stHigh: "Yüksek", feelsS: "His {t}°", moon: "Ay",
+  aStorm: "<b>Fırtına uyarısı:</b> {a}–{b} gök gürültülü sağanak{x}.", aHail: ", dolu olabilir",
+  aGust: "<b>Kuvvetli rüzgar:</b> {a}–{b}, hamle {n} km/sa.", aRain: "<b>Kuvvetli yağış:</b> {a}–{b}.", aSnow: "<b>Yoğun kar:</b> {a}–{b}.",
+  aFog: "<b>Sis:</b> {a}–{b}, görüş {n}.", aFrost: "<b>Don:</b> {a}–{b}, en düşük {n}°.",
+  notifyLabel: "Hava bildirimleri", notifySub: "(07:30 günün planı, uyarılar ve yağmur başlangıcı)",
+  nAlertT: "{w}hava uyarısı", nTomorrow: "Yarın: {s}", nRainStartT: "{w}yağmur yaklaşıyor", nSnowStartT: "{w}kar yaklaşıyor",
+  nRainStart: "Saat {t} civarı yağmur başlıyor, şemsiyeni al.", nSnowStart: "Saat {t} civarı kar başlıyor.",
+  chAlert: "Hava uyarıları", chAlertD: "Fırtına, kuvvetli rüzgar, sis, don ve yağmur başlangıcı",
+},
+en: {
+  stormRisk: "Storm risk", stormS: "Storm", sFeels: "Feels like", sGust: "Gusts", sStorm: "Storm", sFog: "Fog", sSnowD: "Snow", sHum: "Humidity",
+  stNo: "None", stMid: "Moderate", stHigh: "High", feelsS: "Feels {t}°", moon: "Moon",
+  aStorm: "<b>Storm warning:</b> {a}–{b} thunderstorms{x}.", aHail: ", hail possible",
+  aGust: "<b>Strong wind:</b> {a}–{b}, gusts {n} km/h.", aRain: "<b>Heavy rain:</b> {a}–{b}.", aSnow: "<b>Heavy snow:</b> {a}–{b}.",
+  aFog: "<b>Fog:</b> {a}–{b}, visibility {n}.", aFrost: "<b>Frost:</b> {a}–{b}, low {n}°.",
+  notifyLabel: "Weather notifications", notifySub: "(07:30 daily outlook, warnings and rain start)",
+  nAlertT: "{w}weather warning", nTomorrow: "Tomorrow: {s}", nRainStartT: "{w}rain is coming", nSnowStartT: "{w}snow is coming",
+  nRainStart: "Rain starts around {t}, take an umbrella.", nSnowStart: "Snow starts around {t}.",
+  chAlert: "Weather warnings", chAlertD: "Storms, strong wind, fog, frost and rain start",
+},
+zh: {
+  stormRisk: "雷暴风险", stormS: "雷暴", sFeels: "体感", sGust: "阵风", sStorm: "雷暴", sFog: "雾", sSnowD: "积雪", sHum: "湿度",
+  stNo: "无", stMid: "中", stHigh: "高", feelsS: "体感 {t}°", moon: "月相",
+  aStorm: "<b>雷暴预警：</b>{a}–{b} 雷阵雨{x}。", aHail: "，可能有冰雹",
+  aGust: "<b>大风：</b>{a}–{b}，阵风 {n} 公里/时。", aRain: "<b>强降雨：</b>{a}–{b}。", aSnow: "<b>大雪：</b>{a}–{b}。",
+  aFog: "<b>雾：</b>{a}–{b}，能见度 {n}。", aFrost: "<b>霜冻：</b>{a}–{b}，最低 {n}°。",
+  notifyLabel: "天气通知", notifySub: "（07:30 每日预报、预警和降雨开始提醒）",
+  nAlertT: "{w}天气预警", nTomorrow: "明天：{s}", nRainStartT: "{w}即将下雨", nSnowStartT: "{w}即将下雪",
+  nRainStart: "约 {t} 开始下雨，记得带伞。", nSnowStart: "约 {t} 开始下雪。",
+  chAlert: "天气预警", chAlertD: "雷暴、大风、雾、霜冻和降雨开始",
+},
+hi: {
+  stormRisk: "तूफ़ान का खतरा", stormS: "तूफ़ान", sFeels: "महसूस", sGust: "झोंके", sStorm: "तूफ़ान", sFog: "कोहरा", sSnowD: "बर्फ़", sHum: "नमी",
+  stNo: "नहीं", stMid: "मध्यम", stHigh: "अधिक", feelsS: "महसूस {t}°", moon: "चंद्रमा",
+  aStorm: "<b>तूफ़ान चेतावनी:</b> {a}–{b} गरज के साथ बौछारें{x}।", aHail: ", ओले संभव",
+  aGust: "<b>तेज़ हवा:</b> {a}–{b}, झोंके {n} किमी/घं।", aRain: "<b>भारी बारिश:</b> {a}–{b}।", aSnow: "<b>भारी बर्फ़बारी:</b> {a}–{b}।",
+  aFog: "<b>कोहरा:</b> {a}–{b}, दृश्यता {n}।", aFrost: "<b>पाला:</b> {a}–{b}, न्यूनतम {n}°।",
+  notifyLabel: "मौसम सूचनाएँ", notifySub: "(07:30 दिन का पूर्वानुमान, चेतावनियाँ और बारिश शुरू होने की सूचना)",
+  nAlertT: "{w}मौसम चेतावनी", nTomorrow: "कल: {s}", nRainStartT: "{w}बारिश आने वाली है", nSnowStartT: "{w}बर्फ़ आने वाली है",
+  nRainStart: "लगभग {t} बजे बारिश शुरू होगी, छाता ले लें।", nSnowStart: "लगभग {t} बजे बर्फ़ शुरू होगी।",
+  chAlert: "मौसम चेतावनियाँ", chAlertD: "तूफ़ान, तेज़ हवा, कोहरा, पाला और बारिश की शुरुआत",
+},
+es: {
+  stormRisk: "Riesgo de tormenta", stormS: "Tormenta", sFeels: "Sensación", sGust: "Ráfagas", sStorm: "Tormenta", sFog: "Niebla", sSnowD: "Nieve", sHum: "Humedad",
+  stNo: "No", stMid: "Media", stHigh: "Alta", feelsS: "Sens. {t}°", moon: "Luna",
+  aStorm: "<b>Aviso de tormenta:</b> {a}–{b} tormentas eléctricas{x}.", aHail: ", posible granizo",
+  aGust: "<b>Viento fuerte:</b> {a}–{b}, ráfagas de {n} km/h.", aRain: "<b>Lluvia intensa:</b> {a}–{b}.", aSnow: "<b>Nevada intensa:</b> {a}–{b}.",
+  aFog: "<b>Niebla:</b> {a}–{b}, visibilidad {n}.", aFrost: "<b>Helada:</b> {a}–{b}, mínima {n}°.",
+  notifyLabel: "Notificaciones del tiempo", notifySub: "(07:30 previsión del día, avisos e inicio de lluvia)",
+  nAlertT: "{w}aviso meteorológico", nTomorrow: "Mañana: {s}", nRainStartT: "{w}se acerca la lluvia", nSnowStartT: "{w}se acerca la nieve",
+  nRainStart: "La lluvia empieza hacia las {t}, lleva paraguas.", nSnowStart: "La nieve empieza hacia las {t}.",
+  chAlert: "Avisos meteorológicos", chAlertD: "Tormentas, viento fuerte, niebla, heladas e inicio de lluvia",
+},
+ar: {
+  stormRisk: "خطر العواصف", stormS: "عاصفة", sFeels: "المحسوسة", sGust: "الهبّات", sStorm: "عاصفة", sFog: "ضباب", sSnowD: "ثلج", sHum: "الرطوبة",
+  stNo: "لا", stMid: "متوسط", stHigh: "مرتفع", feelsS: "محسوسة {t}°", moon: "القمر",
+  aStorm: "<b>تحذير من عاصفة:</b> {a}–{b} زخات رعدية{x}.", aHail: "، مع احتمال البَرَد",
+  aGust: "<b>رياح قوية:</b> {a}–{b}، هبّات {n} كم/س.", aRain: "<b>أمطار غزيرة:</b> {a}–{b}.", aSnow: "<b>ثلوج كثيفة:</b> {a}–{b}.",
+  aFog: "<b>ضباب:</b> {a}–{b}، الرؤية {n}.", aFrost: "<b>صقيع:</b> {a}–{b}، الصغرى {n}°.",
+  notifyLabel: "إشعارات الطقس", notifySub: "(07:30 توقعات اليوم، التحذيرات وبدء المطر)",
+  nAlertT: "{w}تحذير جوي", nTomorrow: "غدًا: {s}", nRainStartT: "{w}المطر قادم", nSnowStartT: "{w}الثلج قادم",
+  nRainStart: "يبدأ المطر نحو الساعة {t}، خذ مظلة.", nSnowStart: "يبدأ الثلج نحو الساعة {t}.",
+  chAlert: "تحذيرات الطقس", chAlertD: "العواصف والرياح القوية والضباب والصقيع وبدء المطر",
+},
+fr: {
+  stormRisk: "Risque d'orage", stormS: "Orage", sFeels: "Ressenti", sGust: "Rafales", sStorm: "Orage", sFog: "Brouillard", sSnowD: "Neige", sHum: "Humidité",
+  stNo: "Aucun", stMid: "Modéré", stHigh: "Élevé", feelsS: "Ress. {t}°", moon: "Lune",
+  aStorm: "<b>Alerte orage :</b> {a}–{b} averses orageuses{x}.", aHail: ", grêle possible",
+  aGust: "<b>Vent fort :</b> {a}–{b}, rafales à {n} km/h.", aRain: "<b>Fortes pluies :</b> {a}–{b}.", aSnow: "<b>Fortes chutes de neige :</b> {a}–{b}.",
+  aFog: "<b>Brouillard :</b> {a}–{b}, visibilité {n}.", aFrost: "<b>Gel :</b> {a}–{b}, minimum {n}°.",
+  notifyLabel: "Notifications météo", notifySub: "(07:30 prévision du jour, alertes et début de pluie)",
+  nAlertT: "{w}alerte météo", nTomorrow: "Demain : {s}", nRainStartT: "{w}la pluie arrive", nSnowStartT: "{w}la neige arrive",
+  nRainStart: "La pluie commence vers {t}, prenez un parapluie.", nSnowStart: "La neige commence vers {t}.",
+  chAlert: "Alertes météo", chAlertD: "Orages, vent fort, brouillard, gel et début de pluie",
+},
+bn: {
+  stormRisk: "ঝড়ের ঝুঁকি", stormS: "ঝড়", sFeels: "অনুভূত", sGust: "দমকা", sStorm: "ঝড়", sFog: "কুয়াশা", sSnowD: "তুষার", sHum: "আর্দ্রতা",
+  stNo: "নেই", stMid: "মাঝারি", stHigh: "বেশি", feelsS: "অনুভূত {t}°", moon: "চাঁদ",
+  aStorm: "<b>ঝড়ের সতর্কতা:</b> {a}–{b} বজ্রসহ বৃষ্টি{x}।", aHail: ", শিলাবৃষ্টি হতে পারে",
+  aGust: "<b>প্রবল বাতাস:</b> {a}–{b}, দমকা {n} কিমি/ঘ।", aRain: "<b>ভারী বৃষ্টি:</b> {a}–{b}।", aSnow: "<b>ভারী তুষারপাত:</b> {a}–{b}।",
+  aFog: "<b>কুয়াশা:</b> {a}–{b}, দৃশ্যমানতা {n}।", aFrost: "<b>তুষারপাত/হিম:</b> {a}–{b}, সর্বনিম্ন {n}°।",
+  notifyLabel: "আবহাওয়া বিজ্ঞপ্তি", notifySub: "(07:30 দিনের পূর্বাভাস, সতর্কতা ও বৃষ্টি শুরুর খবর)",
+  nAlertT: "{w}আবহাওয়া সতর্কতা", nTomorrow: "আগামীকাল: {s}", nRainStartT: "{w}বৃষ্টি আসছে", nSnowStartT: "{w}তুষার আসছে",
+  nRainStart: "প্রায় {t}-এ বৃষ্টি শুরু হবে, ছাতা নিন।", nSnowStart: "প্রায় {t}-এ তুষারপাত শুরু হবে।",
+  chAlert: "আবহাওয়া সতর্কতা", chAlertD: "ঝড়, প্রবল বাতাস, কুয়াশা, হিম ও বৃষ্টি শুরু",
+},
+pt: {
+  stormRisk: "Risco de tempestade", stormS: "Tempestade", sFeels: "Sensação", sGust: "Rajadas", sStorm: "Tempestade", sFog: "Neblina", sSnowD: "Neve", sHum: "Umidade",
+  stNo: "Não", stMid: "Médio", stHigh: "Alto", feelsS: "Sens. {t}°", moon: "Lua",
+  aStorm: "<b>Alerta de tempestade:</b> {a}–{b} pancadas com trovoadas{x}.", aHail: ", possível granizo",
+  aGust: "<b>Vento forte:</b> {a}–{b}, rajadas de {n} km/h.", aRain: "<b>Chuva forte:</b> {a}–{b}.", aSnow: "<b>Neve intensa:</b> {a}–{b}.",
+  aFog: "<b>Neblina:</b> {a}–{b}, visibilidade {n}.", aFrost: "<b>Geada:</b> {a}–{b}, mínima {n}°.",
+  notifyLabel: "Notificações do tempo", notifySub: "(07:30 previsão do dia, alertas e início da chuva)",
+  nAlertT: "{w}alerta do tempo", nTomorrow: "Amanhã: {s}", nRainStartT: "{w}a chuva está chegando", nSnowStartT: "{w}a neve está chegando",
+  nRainStart: "A chuva começa por volta das {t}, leve guarda-chuva.", nSnowStart: "A neve começa por volta das {t}.",
+  chAlert: "Alertas do tempo", chAlertD: "Tempestades, vento forte, neblina, geada e início da chuva",
+},
+ru: {
+  stormRisk: "Риск грозы", stormS: "Гроза", sFeels: "Ощущается", sGust: "Порывы", sStorm: "Гроза", sFog: "Туман", sSnowD: "Снег", sHum: "Влажность",
+  stNo: "Нет", stMid: "Средний", stHigh: "Высокий", feelsS: "Ощущ. {t}°", moon: "Луна",
+  aStorm: "<b>Штормовое предупреждение:</b> {a}–{b} грозовые ливни{x}.", aHail: ", возможен град",
+  aGust: "<b>Сильный ветер:</b> {a}–{b}, порывы {n} км/ч.", aRain: "<b>Сильный дождь:</b> {a}–{b}.", aSnow: "<b>Сильный снег:</b> {a}–{b}.",
+  aFog: "<b>Туман:</b> {a}–{b}, видимость {n}.", aFrost: "<b>Заморозки:</b> {a}–{b}, минимум {n}°.",
+  notifyLabel: "Уведомления о погоде", notifySub: "(07:30 прогноз на день, предупреждения и начало дождя)",
+  nAlertT: "{w}погодное предупреждение", nTomorrow: "Завтра: {s}", nRainStartT: "{w}скоро дождь", nSnowStartT: "{w}скоро снег",
+  nRainStart: "Дождь начнётся около {t}, возьмите зонт.", nSnowStart: "Снег начнётся около {t}.",
+  chAlert: "Погодные предупреждения", chAlertD: "Грозы, сильный ветер, туман, заморозки и начало дождя",
+},
+};
+for (const l in I18N_X) Object.assign(I18N[l], I18N_X[l]);
+
 // Telefonun dil sırasına bak; ilk desteklenen dil seçilir, yoksa İngilizce. (Deneme için: ?lang=xx)
 const LANG = (() => {
   try { const q = new URLSearchParams(location.search).get('lang'); if (q && I18N[q]) return q; } catch {}
@@ -333,6 +448,6 @@ function tx(k, v) {
     const s = tx(el.dataset.i18nTitle); el.title = s; el.setAttribute('aria-label', s);
   });
   const sw = document.getElementById('swNote');
-  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
+  if (sw) sw.innerHTML = `<b>Capacitor</b> (Ionic) — MIT · <b>@capacitor-community/admob</b> — MIT · <b>@capacitor-community/in-app-review</b> — MIT · <b>AndroidX</b> — Apache 2.0 · ` +
     `<b>Google Mobile Ads SDK</b> ${tx('swAnd')} <b>User Messaging Platform</b> — ${tx('swG')}. ${tx('swEmoji')}`;
 })();

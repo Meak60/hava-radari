@@ -53,7 +53,7 @@
           position:relative; cursor:pointer; }
   #grip::before { content:""; position:absolute; left:50%; top:6px; width:40px; height:5px; margin-left:-20px;
           border-radius:3px; background:rgba(255,255,255,.35); }
-  .fold { overflow:hidden; max-height:420px; transition:max-height .28s ease, opacity .2s ease, margin .28s ease; }
+  .fold { overflow:hidden; max-height:600px; transition:max-height .28s ease, opacity .2s ease, margin .28s ease; }
   .bottom.mini .fold { max-height:0; opacity:0; margin-top:0; margin-bottom:0; pointer-events:none; }
   .bottom.mini .sl { margin-top:18px; }
   .bottom.mini #ticks { height:20px; }
@@ -91,6 +91,7 @@
   .bar.cloud { background:linear-gradient(90deg,rgba(255,255,255,.15),#cbd5e1,#f8fafc); }
   .bar.rain { background:linear-gradient(90deg,#7dd3fc,#38bdf8,#2563eb,#1e3a8a); }
   .bar.snow { background:linear-gradient(90deg,#fbcfe8,#f472b6,#db2777,#831843); }
+  .bar.storm { background:linear-gradient(90deg,#facc15,#f97316,#ef4444); }
 
   #fc { margin-top:8px; display:none; }
   #fc.show { display:block; }
@@ -104,6 +105,20 @@
   .h .ic { font-size:19px; }
   .h .p { color:#7dd3fc; }
   .h.sel { outline:2px solid var(--accent); background:#1d6a9c; }
+  .h .f { color:var(--muted); }
+  .h .g { color:#fbbf24; font-weight:700; }
+  .h .wd { color:var(--muted); }
+  .h.storm { box-shadow:inset 0 0 0 2px #facc15; }
+  #fcAlert { display:none; gap:8px; align-items:center; background:rgba(245,158,11,.16); border:1px solid rgba(245,158,11,.6);
+             border-radius:10px; padding:6px 9px; font-size:12px; margin-bottom:8px; }
+  #fcAlert.show { display:flex; }
+  #fcStats { display:flex; gap:6px; margin:0 0 8px; }
+  #fcStats:empty { display:none; }
+  .stat { flex:1; min-width:0; background:var(--chip); border-radius:10px; padding:5px 3px; text-align:center; font-size:10px; color:var(--muted);
+          white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat b { display:block; font-size:14px; color:var(--text); }
+  .stat.warn { box-shadow:inset 0 0 0 2px #f59e0b; }
+  #fcSun { font-size:11px; color:var(--muted); text-align:center; margin-top:6px; }
   .night .h.sel { background:#334155; }
   .night #map { background:#05080d; }
   .bottom, .chip, button, .tab, .h { transition:background-color 1.5s ease, color 1.5s ease; }
@@ -177,6 +192,7 @@
   <button id="tRain" class="on" data-i18n-title="precip">💧</button>
   <button id="tWind" class="on" data-i18n-title="wind">🌬️</button>
   <button id="tTemp" class="on" data-i18n-title="cityTemps">🌡️</button>
+  <button id="tStorm" class="on" data-i18n-title="stormRisk">⛈️</button>
 </div>
 <div id="status" class="chip"></div>
 <div id="adfill"></div>
@@ -205,10 +221,14 @@
     <div class="lg"><div class="bar cloud"></div><div data-i18n="cloud"></div></div>
     <div class="lg"><div class="bar rain"></div><div data-i18n="rain"></div></div>
     <div class="lg"><div class="bar snow"></div><div data-i18n="snow"></div></div>
+    <div class="lg"><div class="bar storm"></div><div data-i18n="stormS"></div></div>
   </div>
   <div id="fc">
+    <div id="fcAlert"></div>
     <div id="fcHead"><span id="fcPlace"></span><span id="fcNow"></span></div>
+    <div id="fcStats"></div>
     <div id="hours"></div>
+    <div id="fcSun"></div>
   </div>
   </div>
 </div>
@@ -266,5 +286,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
 <script src="ads.js"></script>
 <script src="notify.js"></script>
 <script src="review.js"></script>
+<script src="widget.js"></script>
 </body>
 </html>

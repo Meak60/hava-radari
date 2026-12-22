@@ -4,4 +4,6 @@
     <string name="title_activity_main">Boran Hava Durumu</string>
     <string name="package_name">boran.hava.durumu</string>
     <string name="custom_url_scheme">boran.hava.durumu</string>
+    <string name="widget_name">Boran Hava Durumu</string>
+    <string name="widget_desc">Current weather at your location</string>
 </resources>
