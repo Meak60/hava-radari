@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Boran</string>
-    <string name="title_activity_main">Boran</string>
+    <string name="app_name">Boran Hava Durumu</string>
+    <string name="title_activity_main">Boran Hava Durumu</string>
     <string name="package_name">boran.hava.durumu</string>
     <string name="custom_url_scheme">boran.hava.durumu</string>
 </resources>

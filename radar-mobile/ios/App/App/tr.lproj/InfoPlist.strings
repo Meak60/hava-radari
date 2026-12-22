@@ -1,4 +1,4 @@
 /* Boran — iOS izin metinleri */
-"CFBundleDisplayName" = "Boran";
+"CFBundleDisplayName" = "Boran Hava Durumu";
 "NSLocationWhenInUseUsageDescription" = "Bulunduğun yerin hava tahminini göstermek için konumun kullanılır.";
 "NSUserTrackingUsageDescription" = "Bu izin, sana daha ilgili reklamlar gösterilmesi için kullanılır. İzin vermesen de uygulama ücretsiz çalışır.";
