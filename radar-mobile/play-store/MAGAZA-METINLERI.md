@@ -67,8 +67,8 @@ Uygulama ücretsizdir ve reklam içerir.
 - **Uygulama kategorisi:** Uygulama → **Hava Durumu**
 - **Etiketler:** Hava durumu, Haritalar
 - **E-posta adresi:** (Play geliştirici hesabındaki e-postan — zorunlu, mağazada görünür)
-- **Web sitesi:** `https://meak60.github.io/hava-radari/`
-- **Gizlilik politikası (Uygulama içeriği → Gizlilik politikası):** `https://meak60.github.io/hava-radari/gizlilik.html`
+- **Web sitesi:** `https://boranhava.github.io/`
+- **Gizlilik politikası (Uygulama içeriği → Gizlilik politikası):** `https://boranhava.github.io/gizlilik.html`
 
 ## Fiyatlandırma
 - **Ücretsiz** · Ülkeler: hepsi (ya da yalnızca Türkiye)

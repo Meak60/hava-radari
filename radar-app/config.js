@@ -20,4 +20,4 @@ window.WX_ADMOB = {
 };
 
 // Gizlilik politikası (Play Store'a da bu adres yazılır)
-window.WX_PRIVACY_URL = 'https://meak60.github.io/hava-radari/gizlilik.html';
+window.WX_PRIVACY_URL = 'https://boranhava.github.io/gizlilik.html';

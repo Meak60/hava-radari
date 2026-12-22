@@ -31,8 +31,8 @@ Mac gerekmez: derleme Codemagic'in bulut Mac'inde yapılır (`codemagic.yaml`, d
 
 ## App Store Connect form cevapları
 - **Kategori:** Birincil *Hava Durumu (Weather)*, ikincil *Yardımcı Araçlar (Utilities)*.
-- **Destek URL'si:** https://meak60.github.io/hava-radari/
-- **Gizlilik politikası URL'si:** https://meak60.github.io/hava-radari/gizlilik.html
+- **Destek URL'si:** https://boranhava.github.io/
+- **Gizlilik politikası URL'si:** https://boranhava.github.io/gizlilik.html
 - **Telif hakkı:** `2026 <adın soyadın>`
 - **Fiyat:** Ücretsiz. Uygulama içi satın alma yok.
 - **Yaş derecelendirmesi:** Tüm sorulara "Hayır / Yok" → **4+**. Reklam içeriyor; reklamlar yaşa uygun kategorilerle sınırlandırılmalı (AdMob → Engelleme denetimleri).

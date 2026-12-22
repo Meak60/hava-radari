@@ -24,8 +24,8 @@ play.google.com/console → hesap aç (tek seferlik 25 $, kimlik doğrulama).
    - Uygulama kimliği: `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`
    - Banner reklam birimi kimliği: `ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`
    Ben yeni paketi (sürüm 1.0.1) derleyip hazırlarım; sen Play Console'a yüklersin.
-6. **app-ads.txt:** AdMob'un uygulamayı doğrulaması için `meak60.github.io/app-ads.txt` adresinde bir dosya gerekir.
-   GitHub'da adı tam olarak `Meak60.github.io` olan boş, herkese açık bir depo oluştur ve bana söyle; dosyayı ben yüklerim.
+6. **app-ads.txt:** AdMob'un uygulamayı doğrulaması için `boranhava.github.io/app-ads.txt` adresinde (boranhava/boranhava.github.io deposu) yayında.
+   Mağaza sayfalarındaki web sitesi adresi https://boranhava.github.io/ olmalı.
 
 **Kendi reklamına asla tıklama** ve tıklatma — AdMob hesabı kapatılır. Kendi telefonunda denerken sorun olmaması için
 AdMob → Ayarlar → Test cihazları'na telefonunu ekleyebilirsin.
