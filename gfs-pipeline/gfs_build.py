@@ -9,6 +9,13 @@ Her saat dosyası 720 × 542 piksellik kayıpsız WebP görüntüdür (RGB, iki 
       R = bulut % ×2.55 (4'lük adım)   G = yağış √(mm/sa)×50   B = kar oranı ×255
   B (satır 361-541, 1° ızgara, ilk 360 sütun):
       R = u m/s ×2 + 128   G = v m/s ×2 + 128   B = (sıcaklık °C + 60)×2
+  B (aynı satırlar, son 360 sütun, 1°)                                   [format 3]
+      R = rüzgar hamlesi m/s ×4 (8'lik adım)   G = (hissedilen °C + 60)×2   B = bağıl nem % ×2.55 (%5'lik adım)
+  C (satır 542-722, 1° ızgara, ilk 360 sütun)                             [format 3]
+      R = görüş mesafesi ×100 m (sınıflı: 3, 7, 15, 35, 80, 200)
+      G = √(kar kalınlığı cm)×16 (8'lik adım)   B = √(CAPE J/kg)×4 (16'lık adım)
+  Adımlar dosyayı küçük tutar (sıkıştırma); uygulama için yeterli hassasiyet.
+  Eski uygulamalar yalnız A ve B'nin ilk yarısını okur; ekler onları bozmaz.
   Her bölümde ilk satır 90°K, ilk sütun 0° boylam; güneye ve doğuya doğru artar.
 
 Çıktı:
@@ -167,17 +174,31 @@ def build_hour(cycle, lead):
     u, _ = field(cycle, lead, idx, "UGRD", "10 m above ground")
     v, _ = field(cycle, lead, idx, "VGRD", "10 m above ground")
     snow, _ = field(cycle, lead, idx, "CSNOW", "surface")
+    gust, _ = field(cycle, lead, idx, "GUST", "surface")
+    apt, _ = field(cycle, lead, idx, "APTMP", "2 m above ground")
+    rh, _ = field(cycle, lead, idx, "RH", "2 m above ground")
+    vis, _ = field(cycle, lead, idx, "VIS", "surface")
+    snod, _ = field(cycle, lead, idx, "SNOD", "surface")
+    cape, _ = field(cycle, lead, idx, "CAPE", "surface")
     prec = apcp(cycle, lead, idx)
     z = np.zeros((721, 1440))
+    ext = dict(gust=down2(gust if gust is not None else z),
+               apt=down2(apt - 273.15) if apt is not None else None,
+               rh=down2(rh if rh is not None else z),
+               vis=down2(vis if vis is not None else np.full((721, 1440), 24100.0)),
+               snod=down2(np.where((snod >= 0) & (snod < 50), snod, 0) if snod is not None else z),   # denizde "eksik" (9999) → 0
+               cape=down2(cape if cape is not None else z))
     cloud = down2(cloud if cloud is not None else z)
     tmp = down2(tmp - 273.15)
     u, v = down2(u), down2(v)
     prec = down2(prec if prec is not None else z)
     snow = down2(snow if snow is not None else z)
-    return cloud, prec, tmp, u, v, snow
+    if ext["apt"] is None:
+        ext["apt"] = tmp
+    return cloud, prec, tmp, u, v, snow, ext
 
 
-def encode(cloud, prec, tmp, u, v, snow):
+def encode(cloud, prec, tmp, u, v, snow, ext):
     # kategorik kar bayrağı boşsa çok soğuk yağışı kar say
     snow = np.where((prec > 0.05) & (snow < 0.5) & (tmp < -1.0), 1.0, snow)
     # A: 0.5° bulut / yağış / kar (ayrıntı gereken alanlar)
@@ -188,7 +209,16 @@ def encode(cloud, prec, tmp, u, v, snow):
     h = lambda x: x[::2, ::2]
     B = np.zeros((181, 720, 3))
     B[:, :360] = np.stack([h(u) * 2 + 128, h(v) * 2 + 128, (h(tmp) + 60) * 2], axis=-1)
-    img = np.clip(np.rint(np.concatenate([A, B], axis=0)), 0, 255).astype(np.uint8)
+    q = lambda x, n: np.round(x / n) * n
+    # B sağ yarı (1°): rüzgar hamlesi, hissedilen sıcaklık, nem
+    B[:, 360:] = np.stack([q(h(ext["gust"]) * 4, 8), (h(ext["apt"]) + 60) * 2, q(h(ext["rh"]) * 2.55, 12.75)], axis=-1)
+    # C (1°): görüş (sis), kar kalınlığı, CAPE (fırtına enerjisi)
+    vis = h(ext["vis"])
+    vcls = np.select([vis < 500, vis < 1000, vis < 2000, vis < 5000, vis < 10000], [3, 7, 15, 35, 80], 200)
+    C = np.zeros((181, 720, 3))
+    C[:, :360] = np.stack([vcls, q(np.sqrt(np.maximum(h(ext["snod"]), 0) * 100) * 16, 8),
+                           q(np.sqrt(np.maximum(h(ext["cape"]), 0)) * 4, 16)], axis=-1)
+    img = np.clip(np.rint(np.concatenate([A, B, C], axis=0)), 0, 255).astype(np.uint8)
     bio = io.BytesIO()
     Image.fromarray(img, "RGB").save(bio, "WEBP", lossless=True, method=5)
     return bio.getvalue()
@@ -252,7 +282,7 @@ def main():
         shutil.rmtree(final)
     os.replace(tmpdir, final)
     meta = {"run": run.strftime("%Y-%m-%dT%H:00Z"), "start": start.strftime("%Y-%m-%dT%H:00:00Z"),
-            "hours": len(jobs), "format": 2, "path": folder + "/",
+            "hours": len(jobs), "format": 3, "path": folder + "/",
             "source": "NOAA GFS 0.25° (kamu malı)"}
     with open(os.path.join(a.out, "latest.json"), "w") as f:
         json.dump(meta, f)
