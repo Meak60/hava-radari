@@ -26,7 +26,9 @@
   async function at(d, h, loc) {
     const ms = msOf(d * 24 + h), k = Math.round(hIdx(ms));
     if (!meta || k < 0 || k >= meta.hours) return null;
-    const g = await loadHour(k);
+    // önbelleğe koymadan oku ve aralarda ana iş parçacığını boşalt (telefonda donma/kapanma olmasın)
+    const g = await peekHour(k);
+    await new Promise((r) => setTimeout(r, 120));
     return g ? sampleAt(g, loc.lat, loc.lon) : null;
   }
   // Bir günün 3 saatlik örnekleri (00–21)
@@ -103,6 +105,10 @@
     if (!loc) return;
     const key = meta.path + '|' + loc.lat.toFixed(2) + ',' + loc.lon.toFixed(2) + '|' + new Date().toDateString();
     if (!force && key === lastKey) return;
+    // önceki deneme yarıda kaldıysa (uygulama kapandıysa) 30 dk tekrar deneme: kapanma döngüsü olmasın
+    const TRY = 'wx_notify_try', t0 = +localStorage.getItem(TRY) || 0;
+    if (!force && Date.now() - t0 < 30 * 60000) return;
+    localStorage.setItem(TRY, String(Date.now()));
     busy = true;
     try {
       let perm = await LN.checkPermissions();
@@ -144,7 +150,7 @@
       lastKey = key;
     } catch (e) {
       console.warn('Bildirim kurulamadı: ' + ((e && e.message) || e));
-    } finally { busy = false; }
+    } finally { busy = false; localStorage.removeItem(TRY); }   // yalnız uygulama yarıda kapanırsa işaret kalır
   }
 
   async function setOn(on) {

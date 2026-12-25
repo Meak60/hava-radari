@@ -26,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         bridge.addWebViewListener(new WebViewListener() {
             @Override
             public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
+                CrashInfo.renderGone(MainActivity.this, detail != null && detail.didCrash(), detail != null ? detail.rendererPriorityAtExit() : -1);
                 runOnUiThread(MainActivity.this::recreate);
                 return true;
             }

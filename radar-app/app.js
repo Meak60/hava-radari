@@ -227,7 +227,7 @@ function render() {
 const DATA_URL = window.WX_DATA_URL || 'gfs/';
 const GW = 720, GA = 361;            // A bölümü: 0.5° (bulut, yağış, kar); B bölümü: 1° (rüzgar, sıcaklık)
 const GC = GA + 181;                 // C bölümü (format 3): 1° görüş, kar kalınlığı, CAPE; B'nin sağ yarısı: hamle, hissedilen, nem
-const KEEP_HOURS = 36;
+const KEEP_HOURS = 26;   // günün 25 saati (saatlik şerit) + 1
 let meta = null, lastMetaRetry = 0, REG = null;
 const grids = new Map(), loading = new Map();
 
@@ -264,9 +264,39 @@ async function loadRegion(path, h) {
     const cv = document.createElement('canvas');
     cv.width = bmp.width; cv.height = bmp.height;
     const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(bmp, 0, 0);
-    return cx.getImageData(0, 0, bmp.width, bmp.height).data;
+    cx.drawImage(bmp, 0, 0); bmp.close();   // çözülmüş görüntüyü hemen bırak (telefon belleği)
+    const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+    cv.width = cv.height = 0;
+    return d;
   } catch { return null; }
+}
+// Bir saatin dosyasını indirip çözer (önbelleğe koymaz)
+async function decodeHour(path, h) {
+  const r = await fetch(`${DATA_URL}${path}h${String(h).padStart(3, '0')}.webp`);
+  if (!r.ok) throw new Error(r.status);
+  const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  if (bmp.width !== GW || bmp.height < GA + 181) { bmp.close(); throw new Error('bad'); }   // beklenmeyen dosya → kullanma
+  const cv = document.createElement('canvas');
+  cv.width = bmp.width; cv.height = bmp.height;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(bmp, 0, 0); bmp.close();   // çözülmüş görüntüyü hemen bırak (telefon belleği)
+  const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+  cv.width = cv.height = 0;               // tuvalin belleğini hemen bırak
+  if (REG && h >= REG.first && h <= REG.last) d.reg = await loadRegion(path, h);
+  return d;
+}
+function hourFailed(e) {
+  // yeni model çalıştırması yayınlanınca eski klasör kalkar → güncel listeyi tekrar oku
+  if (e && e.message === '404' && Date.now() - lastMetaRetry > 60000) { lastMetaRetry = Date.now(); loadMeta(); }
+  return null;
+}
+// Bildirim hazırlığı gibi tek seferlik okumalar için: önbellekte varsa onu, yoksa indirip çözer ama SAKLAMAZ
+// (1.2.3–1.2.4'te bildirimler 4 günün tüm saatlerini belleğe dolduruyor, telefonlarda uygulama kapanıyordu)
+async function peekHour(h) {
+  if (!meta || h < 0 || h >= meta.hours) return null;
+  if (grids.has(h)) return grids.get(h);
+  if (loading.has(h)) return loading.get(h);
+  try { return await decodeHour(meta.path, h); } catch (e) { return hourFailed(e); }
 }
 function loadHour(h) {
   if (!meta || h < 0 || h >= meta.hours) return Promise.resolve(null);
@@ -274,16 +304,7 @@ function loadHour(h) {
   if (loading.has(h)) return loading.get(h);
   const path = meta.path;
   const job = (async () => {
-    const r = await fetch(`${DATA_URL}${path}h${String(h).padStart(3, '0')}.webp`);
-    if (!r.ok) throw new Error(r.status);
-    const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-    if (bmp.width !== GW || bmp.height < GA + 181) throw new Error('bad');   // beklenmeyen dosya → kullanma
-    const cv = document.createElement('canvas');
-    cv.width = bmp.width; cv.height = bmp.height;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(bmp, 0, 0);
-    const d = cx.getImageData(0, 0, bmp.width, bmp.height).data;
-    if (REG && h >= REG.first && h <= REG.last) d.reg = await loadRegion(path, h);
+    const d = await decodeHour(path, h);
     if (!meta || meta.path !== path) return null;
     grids.set(h, d);
     // bellek: en eski saatleri at (seçili saat ve komşuları hariç)
@@ -296,11 +317,7 @@ function loadHour(h) {
     }
     onHourLoaded(h);
     return d;
-  })().catch((e) => {
-    // yeni model çalıştırması yayınlanınca eski klasör kalkar → güncel listeyi tekrar oku
-    if (e.message === '404' && Date.now() - lastMetaRetry > 60000) { lastMetaRetry = Date.now(); loadMeta(); }
-    return null;
-  });
+  })().catch(hourFailed);
   loading.set(h, job);
   job.then(() => loading.delete(h));
   return job;

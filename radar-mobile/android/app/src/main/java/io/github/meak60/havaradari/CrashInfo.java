@@ -42,6 +42,15 @@ final class CrashInfo {
         });
     }
 
+    /** Haritayı çizen WebView süreci kapandıysa not al (bir sonraki açılışta gösterilir). */
+    static void renderGone(Context ctx, boolean didCrash, int priority) {
+        try {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString("java", "WebView çizim süreci kapandı: " + (didCrash ? "çöktü" : "sistem tarafından kapatıldı (bellek)") + ", öncelik " + priority)
+                    .putLong("javaAt", System.currentTimeMillis()).commit();
+        } catch (Throwable ignored) { }
+    }
+
     /** Önceki kapanış beklenmedikse sebebini gösterir. */
     static void showIfAny(Activity act) {
         try {
