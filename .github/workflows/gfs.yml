@@ -32,7 +32,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 80
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -61,6 +61,32 @@ jobs:
 
       - name: GFS dosyalarını üret
         run: python gfs-pipeline/gfs_build.py --out site/gfs --hours 168 --workers 12 --keep 1 --skip-if-run "${{ steps.cur.outputs.run }}"
+
+      - name: Türkiye ve çevresi ince veri + dolu ihtimali (DWD ICON-EU)
+        if: hashFiles('site/gfs/latest.json') != ''
+        continue-on-error: true      # olmazsa uygulama küresel veriyle çalışır
+        timeout-minutes: 35
+        run: |
+          read START P < <(python -c "import json; m=json.load(open('site/gfs/latest.json')); print(m['start'], m['path'])")
+          python gfs-pipeline/icon_build.py "site/gfs/$P" "$START" 0 168 2>&1 | grep -v "Mean of empty" | tail -n 5
+
+      - name: Canlı kamera listesi (günde bir yenilenir)
+        if: hashFiles('site/gfs/latest.json') != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          URL="${{ vars.DATA_PUBLIC_URL }}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          [ -n "$URL" ] || URL="https://${OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/gfs/"
+          curl -fsS "${URL}cams.json" -o old_cams.json || cp gfs-pipeline/cams_last.json old_cams.json
+          AGE=$(python -c "import json,time,calendar; u=json.load(open('old_cams.json')).get('updated'); print(int((time.time()-calendar.timegm(time.strptime(u,'%Y-%m-%dT%H:%MZ')))/3600) if u else 999)")
+          echo "yayındaki liste $AGE saatlik"
+          cp old_cams.json site/gfs/cams.json
+          if [ "$AGE" -ge 22 ]; then
+            python gfs-pipeline/cams_build.py new_cams.json || true
+            # YouTube bu sunucuyu engellerse (çok az canlı yayın) eski liste korunur
+            python -c "import json,shutil; n=json.load(open('new_cams.json',encoding='utf-8')); o=json.load(open('old_cams.json',encoding='utf-8')); c=lambda j:sum(1 for x in j['cams'] if x['t']=='yt'); ok=c(n)>=max(300,0.6*c(o)); print('yeni:',c(n),'eski:',c(o),'kullanılan:', 'yeni' if ok else 'eski'); ok and shutil.copy('new_cams.json','site/gfs/cams.json')" || true
+          fi
 
       - name: Site dosyaları
         if: hashFiles('site/gfs/latest.json') != ''

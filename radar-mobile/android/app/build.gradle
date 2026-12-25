@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId "boran.hava.durumu"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 5
-        versionName "1.2.2"
+        versionCode 6
+        versionName "1.2.3"
         // AdMob uygulama kimliği radar-app/config.js içinden okunur (tek yer)
         manifestPlaceholders = [admobAppId: admobAppId()]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

@@ -1,6 +1,6 @@
-// Günlük yağış bildirimi: her sabah 07:30'da bir kez, kayıtlı konum için o günün yağmur/kar planı.
+// Günlük yağış bildirimi: günde iki kez — sabah 07:30'da o günün, akşam 20:00'de ertesi günün yağmur/kar planı.
 // Ayrıca (1.2.2): hava uyarısı (fırtına, kuvvetli rüzgar/yağış, sis, don) ve "yağmur başlıyor" bildirimi.
-//   Uyarı: olay sabah 09:00'dan önceyse bir gün önce 21:00'de, değilse başlamadan 2 saat önce.
+//   Uyarı: olay sabah 09:00'dan önceyse akşam 20:00 bildiriminin içinde, değilse başlamadan 2 saat önce.
 //   Yağmur başlıyor: kuru saatten sonra ilk yağışlı saatten 45 dk önce (07:00–22:00 arası).
 // Bildirimler cihazda, uygulamadaki tahmin verisinden hazırlanıp önceden kurulur (sunucu yok, konum hiçbir yere gönderilmez).
 // Uygulama her açıldığında ve yeni tahmin geldiğinde önümüzdeki günlerin bildirimleri güncellenir.
@@ -8,7 +8,7 @@
 (function () {
   const Cap = window.Capacitor;
   const LN = Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.LocalNotifications;
-  const KEY_ON = 'wx_notify', KEY_LOC = 'wx_loc', HOUR = 7, MIN = 30, BASE_ID = 7300, DAYS_AHEAD = 4, ALERT_DAYS = 3;
+  const KEY_ON = 'wx_notify', KEY_LOC = 'wx_loc', HOUR = 7, MIN = 30, EVE = 20, BASE_ID = 7300, DAYS_AHEAD = 4, ALERT_DAYS = 3;
   const MINE = (n) => n.id >= BASE_ID && n.id < BASE_ID + 40;
   const plain = (t) => String(t).replace(/<[^>]+>/g, '');
   const isOn = () => localStorage.getItem(KEY_ON) !== '0';
@@ -40,7 +40,8 @@
     return all;
   }
   // Bir günün planı: 06–24 arası 3 saatlik örnekler (+ varsa günün uyarısı)
-  async function dayPlan(d, loc, all) {
+  async function dayPlan(d, loc, all, tmrw) {
+    const T = (k) => tx(tmrw ? k + 'T' : k);
     const samples = all.filter((s) => s.h >= 6);
     const wet = samples.filter((s) => s.v[0] >= 0.2);
     const tmin = Math.round(Math.min(...samples.map((s) => s.v[5]))), tmax = Math.round(Math.max(...samples.map((s) => s.v[5])));
@@ -50,7 +51,7 @@
     if (!wet.length) {
       const cloud = samples.reduce((a, s) => a + s.v[2], 0) / samples.length;
       const ic = cloud < 0.25 ? '☀️' : cloud < 0.6 ? '⛅' : '☁️';
-      return { title: `${ic} ${who}${tx('nDry')}`, body: `${tx(cloud < 0.25 ? 'nSky0' : cloud < 0.6 ? 'nSky1' : 'nSky2')} ${tx('nTemp', { t: temps })}${extra}` };
+      return { title: `${ic} ${who}${T('nDry')}`, body: `${tx(cloud < 0.25 ? 'nSky0' : cloud < 0.6 ? 'nSky1' : 'nSky2')} ${tx('nTemp', { t: temps })}${extra}` };
     }
     const snow = wet.filter((s) => s.v[1] > 0.5).length >= wet.length / 2;
     const total = wet.reduce((a, s) => a + s.v[0] * 3, 0);
@@ -58,7 +59,7 @@
     const amount = total < 1 ? tx('nLight') : tx('nTotal', { n: Math.round(total) });
     const strong = Math.max(...wet.map((s) => s.v[0])) >= (snow ? 1.5 : 4);
     return {
-      title: `${snow ? '❄️' : '🌧️'} ${who}${tx(snow ? 'nSnow' : 'nRain')}`,
+      title: `${snow ? '❄️' : '🌧️'} ${who}${T(snow ? 'nSnow' : 'nRain')}`,
       body: `${tx(snow ? 'nSnowBody' : 'nRainBody', { a: pad(from) + ':00', b: pad(to % 24) + ':00', s: strong ? tx('nStrong') : '', m: amount })} ${tx('nTemp', { t: temps })}${extra}`,
     };
   }
@@ -75,7 +76,8 @@
       const early = al.a < 9;
       alertAt = early ? atTime(d - 1, 21) : atTime(d, Math.max(7, al.a - 2));
       const body = plain(al.text);
-      out.push({ id: BASE_ID + 20 + d, title: `${al.ic} ${tx('nAlertT', { w: who })}`, body: early ? tx('nTomorrow', { s: body }) : body,
+      // sabah erken olay: uyarı zaten akşam 20:00 bildiriminin içinde ("yarın ..."), ayrıca gönderilmez
+      if (!(early && d > 0)) out.push({ id: BASE_ID + 20 + d, title: `${al.ic} ${tx('nAlertT', { w: who })}`, body: early ? tx('nTomorrow', { s: body }) : body,
         schedule: { at: alertAt, allowWhileIdle: true }, channelId: 'uyari' });
     }
     // yağmur başlangıcı: 3 saatlik örneklerde kurudan yağışa geçiş → saatlik olarak kesin saat
@@ -128,9 +130,15 @@
           const p = await dayPlan(d, loc, all);
           list.push({ id: BASE_ID + d, title: p.title, body: p.body, schedule: { at: when, allowWhileIdle: true }, channelId: 'gunluk' });
         }
+        // akşam bildirimi: bir önceki akşam 20:00'de bu günün planı ("yarın ...")
+        const eve = atTime(d - 1, EVE);
+        if (d > 0 && eve.getTime() >= soon) {
+          const p = await dayPlan(d, loc, all, true);
+          list.push({ id: BASE_ID + 10 + d, title: p.title, body: p.body, schedule: { at: eve, allowWhileIdle: true }, channelId: 'gunluk' });
+        }
         if (d < ALERT_DAYS) for (const n of await dayAlerts(d, loc, all)) if (n.schedule.at.getTime() >= soon) list.push(n);
       }
-      // 07:30 civarı yeterli; özel alarm izni istenmez
+      // 07:30 / 20:00 civarı yeterli; özel alarm izni istenmez
       for (const n of list) Object.assign(n, { isExactNotification: false, smallIcon: 'ic_stat_cloud', iconColor: '#2F7CF6', autoCancel: true });
       if (list.length) await LN.schedule({ notifications: list });
       lastKey = key;
