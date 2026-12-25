@@ -19,5 +19,8 @@ window.WX_ADMOB = {
   iosBanner:     'ca-app-pub-5181790773409931/3750726368',
 };
 
+// Uygulama sürümü (mağaza sürümüyle aynı; update.js ve Hakkında penceresi kullanır)
+window.WX_APP_VER = '1.2.5';
+
 // Gizlilik politikası (Play Store'a da bu adres yazılır)
 window.WX_PRIVACY_URL = 'https://boranhava.github.io/gizlilik.html';

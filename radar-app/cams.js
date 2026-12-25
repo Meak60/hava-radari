@@ -40,8 +40,8 @@
     const z = map.getZoom();
     camMain.clearLayers();
     if (show.cam) {
-      // ekranda ~60 px'lik hücre başına bir kamera (yakınlaştıkça hepsi açılır)
-      const b = map.getBounds().pad(0.2), cell = z >= 10 ? 0 : 60, used = new Set();
+      // ekranda ~140 px'lik hücre başına bir kamera: kalabalık görüntü olmasın (yakınlaştıkça hepsi açılır)
+      const b = map.getBounds().pad(0.2), cell = z >= 10 ? 0 : 140, used = new Set();
       for (const m of ytCams) {
         const ll = m.getLatLng(); if (!b.contains(ll)) continue;
         if (cell) { const p = map.project(ll, z), k = Math.floor(p.x / cell) + ':' + Math.floor(p.y / cell); if (used.has(k)) continue; used.add(k); }
@@ -124,7 +124,7 @@
       const now = performance.now(), out = [];
       for (const e of cell.values()) {
         const ll = map.containerPointToLatLng([(e.x / e.n) * sz.x / w, (e.y / e.n) * sz.y / h]);
-        out.push({ ll, w: Math.min(1, e.n / 6), next: now + Math.random() * 2500, t0: -1e9, bolt: null });
+        out.push({ ll, w: Math.min(1, e.n / 6), next: now + 1500 + Math.random() * 9000, t0: -1e9, bolt: null });
       }
       out.sort((a, b2) => b2.w - a.w);
       pts = out.slice(0, 120);
@@ -139,8 +139,8 @@
       for (let i = 0; i < 3; i++) { bx += (Math.random() < 0.5 ? -1 : 1) * len * 0.18; by += len * 0.12; br.push([bx, by]); } }
     return { seg, br };
   }
-  // tek çakmanın parlaklığı: 2-3 hızlı titreşim, sonra sönme (0..1)
-  const flash = (dt) => dt < 0 || dt > 700 ? 0 : Math.max(Math.exp(-dt / 70), 0.8 * Math.exp(-Math.abs(dt - 120) / 45), 0.55 * Math.exp(-Math.abs(dt - 260) / 60));
+  // tek çakmanın parlaklığı (1.2.5): yumuşak bir parlama ve yavaş sönme, yaklaşık 1 sn (0..1)
+  const flash = (dt) => dt < 0 || dt > 1200 ? 0 : Math.max(Math.exp(-dt / 260), 0.5 * Math.exp(-Math.abs(dt - 380) / 140));
 
   let lastF = 0;
   function frame(now) {
@@ -153,13 +153,13 @@
     const zf = Math.max(0.6, Math.min(1.6, (map.getZoom() - 3) / 4));
         for (const p of pts) {
       if (now >= p.next) {
-        p.t0 = now; p.next = now + 900 + Math.random() * (5200 - 3200 * p.w);
+        // her noktada seyrek çakma: 7–18 sn arayla (sürekli yanıp sönme yok)
+        p.t0 = now; p.next = now + 7000 + Math.random() * (11000 - 4000 * p.w);
         p.bolt = Math.random() < 0.25 + 0.3 * p.w ? makeBolt((12 + 12 * p.w) * zf) : null;
       }
-      const c = map.latLngToContainerPoint(p.ll), f = flash(now - p.t0);
-      lx.globalAlpha = 0.10 + 0.08 * p.w; const r0 = (4 + 3 * p.w) * zf;   // sürekli hafif iz: burada fırtına var
-      lx.drawImage(glow, c.x - r0, c.y - r0, r0 * 2, r0 * 2);
-      if (f < 0.02) continue;
+      const f = flash(now - p.t0);
+      if (f < 0.02) continue;                 // çakmıyorsa hiçbir şey çizilmez
+      const c = map.latLngToContainerPoint(p.ll);
       const r = (7 + 8 * p.w) * zf * (0.7 + 0.4 * f);
       lx.globalAlpha = Math.min(0.6, f * 0.6);
       lx.drawImage(glow, c.x - r, c.y - r, r * 2, r * 2);

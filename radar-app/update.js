@@ -11,7 +11,7 @@
   if (!U) return;
   const IOS = Cap.getPlatform() === 'ios';
   const APPLE_ID = '6848788857';
-  const APP_VER = '1.2.5';   // bu sürüm (mağaza sürümüyle aynı tutulur)
+  const APP_VER = window.WX_APP_VER || '1.2.5';   // bu sürüm (config.js)
   const KEY = 'wx_upd', DAY = 864e5;
 
   const store = () => Promise.resolve(U.openAppStore(IOS ? { appId: APPLE_ID } : {})).catch(() => {});

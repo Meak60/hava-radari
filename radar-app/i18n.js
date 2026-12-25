@@ -329,7 +329,7 @@ ru: {
 const I18N_X = {
 tr: {
   rateApp: "Uygulamayı değerlendir", updTitle: "Yeni sürüm hazır", updText: "Boran Hava Durumu'nun yeni sürümü yayında. Yeni özellikler ve düzeltmeler için güncelle.", updNow: "Güncelle", updLater: "Sonra",
-  updDone: "Boran {v} sürümüne güncellendi", whatsNew: "Yenilikler: dünya genelinde canlı kameralar, anlık şimşek haritası, dolu ihtimali, sabah ve akşam hava bildirimi, daha doğru bulut ve yağış tahmini.",
+  updDone: "Boran {v} sürümüne güncellendi", whatsNew: "Yenilikler: daha sade ve okunur harita, ince bulut görünümü, daha seyrek rüzgar çizgileri, sakin şimşek gösterimi, açılışta anında görünen saatlik tahmin ve kararlılık düzeltmeleri.",
   stormRisk: "Fırtına riski", stormS: "Fırtına", sFeels: "Hissedilen", sGust: "Hamle", sStorm: "Fırtına", sFog: "Sis", sSnowD: "Kar", sHum: "Nem",
   stNo: "Yok", stMid: "Orta", stHigh: "Yüksek", feelsS: "His {t}°", moon: "Ay",
   aStorm: "<b>Fırtına uyarısı:</b> {a}–{b} gök gürültülü sağanak{x}.", aHail: ", dolu olabilir",
@@ -342,7 +342,7 @@ tr: {
 },
 en: {
   rateApp: "Rate the app", updTitle: "Update available", updText: "A new version of Boran Weather is available. Update to get the latest features and fixes.", updNow: "Update", updLater: "Later",
-  updDone: "Boran updated to {v}", whatsNew: "What's new: live cameras worldwide, real-time lightning map, hail chance, morning and evening weather notifications, more accurate cloud and rain forecasts.",
+  updDone: "Boran updated to {v}", whatsNew: "What's new: a cleaner, easier-to-read map, lighter clouds, fewer wind lines, calmer lightning, an hourly forecast that appears instantly on launch, and stability fixes.",
   stormRisk: "Storm risk", stormS: "Storm", sFeels: "Feels like", sGust: "Gusts", sStorm: "Storm", sFog: "Fog", sSnowD: "Snow", sHum: "Humidity",
   stNo: "None", stMid: "Moderate", stHigh: "High", feelsS: "Feels {t}°", moon: "Moon",
   aStorm: "<b>Storm warning:</b> {a}–{b} thunderstorms{x}.", aHail: ", hail possible",
@@ -355,7 +355,7 @@ en: {
 },
 zh: {
   rateApp: "为应用评分", updTitle: "有可用更新", updText: "Boran 天气有新版本。立即更新以获取最新功能和修复。", updNow: "更新", updLater: "稍后",
-  updDone: "Boran 已更新至 {v}", whatsNew: "新功能：全球实时摄像头、实时闪电地图、冰雹概率、早晚天气通知、更准确的云和降水预报。",
+  updDone: "Boran 已更新至 {v}", whatsNew: "新功能：更简洁易读的地图、更轻薄的云层、更少的风线、更柔和的闪电显示、启动即显示的逐小时预报以及稳定性修复。",
   stormRisk: "雷暴风险", stormS: "雷暴", sFeels: "体感", sGust: "阵风", sStorm: "雷暴", sFog: "雾", sSnowD: "积雪", sHum: "湿度",
   stNo: "无", stMid: "中", stHigh: "高", feelsS: "体感 {t}°", moon: "月相",
   aStorm: "<b>雷暴预警：</b>{a}–{b} 雷阵雨{x}。", aHail: "，可能有冰雹",
@@ -368,7 +368,7 @@ zh: {
 },
 hi: {
   rateApp: "ऐप को रेट करें", updTitle: "अपडेट उपलब्ध है", updText: "Boran मौसम का नया संस्करण उपलब्ध है। नई सुविधाओं और सुधारों के लिए अपडेट करें।", updNow: "अपडेट करें", updLater: "बाद में",
-  updDone: "Boran {v} में अपडेट हो गया", whatsNew: "नया क्या है: दुनिया भर के लाइव कैमरे, रियल-टाइम बिजली मानचित्र, ओले की संभावना, सुबह-शाम मौसम सूचनाएँ, अधिक सटीक बादल और बारिश पूर्वानुमान।",
+  updDone: "Boran {v} में अपडेट हो गया", whatsNew: "नया क्या है: साफ़ और पढ़ने में आसान नक्शा, हल्के बादल, कम हवा रेखाएँ, शांत बिजली प्रदर्शन, खुलते ही दिखने वाला घंटेवार पूर्वानुमान और स्थिरता सुधार।",
   stormRisk: "तूफ़ान का खतरा", stormS: "तूफ़ान", sFeels: "महसूस", sGust: "झोंके", sStorm: "तूफ़ान", sFog: "कोहरा", sSnowD: "बर्फ़", sHum: "नमी",
   stNo: "नहीं", stMid: "मध्यम", stHigh: "अधिक", feelsS: "महसूस {t}°", moon: "चंद्रमा",
   aStorm: "<b>तूफ़ान चेतावनी:</b> {a}–{b} गरज के साथ बौछारें{x}।", aHail: ", ओले संभव",
@@ -381,7 +381,7 @@ hi: {
 },
 es: {
   rateApp: "Valorar la app", updTitle: "Actualización disponible", updText: "Hay una nueva versión de Boran Tiempo. Actualiza para obtener las últimas funciones y correcciones.", updNow: "Actualizar", updLater: "Más tarde",
-  updDone: "Boran se actualizó a {v}", whatsNew: "Novedades: cámaras en directo de todo el mundo, mapa de rayos en tiempo real, probabilidad de granizo, avisos del tiempo por la mañana y por la noche, previsión de nubes y lluvia más precisa.",
+  updDone: "Boran se actualizó a {v}", whatsNew: "Novedades: mapa más limpio y fácil de leer, nubes más ligeras, menos líneas de viento, rayos más tranquilos, previsión por horas al instante al abrir y mejoras de estabilidad.",
   stormRisk: "Riesgo de tormenta", stormS: "Tormenta", sFeels: "Sensación", sGust: "Ráfagas", sStorm: "Tormenta", sFog: "Niebla", sSnowD: "Nieve", sHum: "Humedad",
   stNo: "No", stMid: "Media", stHigh: "Alta", feelsS: "Sens. {t}°", moon: "Luna",
   aStorm: "<b>Aviso de tormenta:</b> {a}–{b} tormentas eléctricas{x}.", aHail: ", posible granizo",
@@ -394,7 +394,7 @@ es: {
 },
 ar: {
   rateApp: "قيّم التطبيق", updTitle: "يتوفر تحديث", updText: "يتوفر إصدار جديد من Boran للطقس. حدّث للحصول على أحدث الميزات والإصلاحات.", updNow: "تحديث", updLater: "لاحقًا",
-  updDone: "تم تحديث Boran إلى {v}", whatsNew: "الجديد: كاميرات مباشرة حول العالم، خريطة البرق لحظيًا، احتمال البَرَد، إشعارات الطقس صباحًا ومساءً، وتوقعات أدق للغيوم والأمطار.",
+  updDone: "تم تحديث Boran إلى {v}", whatsNew: "الجديد: خريطة أبسط وأسهل قراءة، غيوم أخف، خطوط رياح أقل، عرض أهدأ للبرق، توقعات بالساعة تظهر فور الفتح، وإصلاحات للثبات.",
   stormRisk: "خطر العواصف", stormS: "عاصفة", sFeels: "المحسوسة", sGust: "الهبّات", sStorm: "عاصفة", sFog: "ضباب", sSnowD: "ثلج", sHum: "الرطوبة",
   stNo: "لا", stMid: "متوسط", stHigh: "مرتفع", feelsS: "محسوسة {t}°", moon: "القمر",
   aStorm: "<b>تحذير من عاصفة:</b> {a}–{b} زخات رعدية{x}.", aHail: "، مع احتمال البَرَد",
@@ -407,7 +407,7 @@ ar: {
 },
 fr: {
   rateApp: "Noter l'app", updTitle: "Mise à jour disponible", updText: "Une nouvelle version de Boran Météo est disponible. Mettez à jour pour profiter des dernières fonctionnalités et corrections.", updNow: "Mettre à jour", updLater: "Plus tard",
-  updDone: "Boran mis à jour en {v}", whatsNew: "Nouveautés : caméras en direct dans le monde entier, carte des éclairs en temps réel, risque de grêle, notifications météo matin et soir, prévisions de nuages et de pluie plus précises.",
+  updDone: "Boran mis à jour en {v}", whatsNew: "Nouveautés : carte plus épurée et lisible, nuages plus légers, moins de lignes de vent, éclairs plus discrets, prévisions horaires affichées dès l'ouverture et corrections de stabilité.",
   stormRisk: "Risque d'orage", stormS: "Orage", sFeels: "Ressenti", sGust: "Rafales", sStorm: "Orage", sFog: "Brouillard", sSnowD: "Neige", sHum: "Humidité",
   stNo: "Aucun", stMid: "Modéré", stHigh: "Élevé", feelsS: "Ress. {t}°", moon: "Lune",
   aStorm: "<b>Alerte orage :</b> {a}–{b} averses orageuses{x}.", aHail: ", grêle possible",
@@ -420,7 +420,7 @@ fr: {
 },
 bn: {
   rateApp: "অ্যাপটি রেট করুন", updTitle: "আপডেট উপলব্ধ", updText: "Boran আবহাওয়ার নতুন সংস্করণ এসেছে। নতুন ফিচার ও সংশোধনের জন্য আপডেট করুন।", updNow: "আপডেট করুন", updLater: "পরে",
-  updDone: "Boran {v} সংস্করণে আপডেট হয়েছে", whatsNew: "নতুন যা আছে: বিশ্বজুড়ে লাইভ ক্যামেরা, রিয়েল-টাইম বজ্রপাত মানচিত্র, শিলার সম্ভাবনা, সকাল ও সন্ধ্যার আবহাওয়া বিজ্ঞপ্তি, আরও নির্ভুল মেঘ ও বৃষ্টির পূর্বাভাস।",
+  updDone: "Boran {v} সংস্করণে আপডেট হয়েছে", whatsNew: "নতুন যা আছে: আরও পরিচ্ছন্ন ও সহজপাঠ্য মানচিত্র, হালকা মেঘ, কম বাতাসের রেখা, শান্ত বজ্রপাত প্রদর্শন, খোলার সাথে সাথেই ঘণ্টাভিত্তিক পূর্বাভাস এবং স্থিতিশীলতার উন্নতি।",
   stormRisk: "ঝড়ের ঝুঁকি", stormS: "ঝড়", sFeels: "অনুভূত", sGust: "দমকা", sStorm: "ঝড়", sFog: "কুয়াশা", sSnowD: "তুষার", sHum: "আর্দ্রতা",
   stNo: "নেই", stMid: "মাঝারি", stHigh: "বেশি", feelsS: "অনুভূত {t}°", moon: "চাঁদ",
   aStorm: "<b>ঝড়ের সতর্কতা:</b> {a}–{b} বজ্রসহ বৃষ্টি{x}।", aHail: ", শিলাবৃষ্টি হতে পারে",
@@ -433,7 +433,7 @@ bn: {
 },
 pt: {
   rateApp: "Avaliar o app", updTitle: "Atualização disponível", updText: "Há uma nova versão do Boran Tempo. Atualize para ter os recursos e correções mais recentes.", updNow: "Atualizar", updLater: "Depois",
-  updDone: "Boran atualizado para {v}", whatsNew: "Novidades: câmeras ao vivo no mundo todo, mapa de raios em tempo real, chance de granizo, notificações do tempo de manhã e à noite, previsão de nuvens e chuva mais precisa.",
+  updDone: "Boran atualizado para {v}", whatsNew: "Novidades: mapa mais limpo e fácil de ler, nuvens mais leves, menos linhas de vento, raios mais discretos, previsão por hora instantânea ao abrir e correções de estabilidade.",
   stormRisk: "Risco de tempestade", stormS: "Tempestade", sFeels: "Sensação", sGust: "Rajadas", sStorm: "Tempestade", sFog: "Neblina", sSnowD: "Neve", sHum: "Umidade",
   stNo: "Não", stMid: "Médio", stHigh: "Alto", feelsS: "Sens. {t}°", moon: "Lua",
   aStorm: "<b>Alerta de tempestade:</b> {a}–{b} pancadas com trovoadas{x}.", aHail: ", possível granizo",
@@ -446,7 +446,7 @@ pt: {
 },
 ru: {
   rateApp: "Оценить приложение", updTitle: "Доступно обновление", updText: "Вышла новая версия Boran Погода. Обновите, чтобы получить новые функции и исправления.", updNow: "Обновить", updLater: "Позже",
-  updDone: "Boran обновлён до {v}", whatsNew: "Что нового: веб-камеры по всему миру, карта молний в реальном времени, вероятность града, уведомления о погоде утром и вечером, более точный прогноз облачности и осадков.",
+  updDone: "Boran обновлён до {v}", whatsNew: "Что нового: более чистая и понятная карта, лёгкие облака, меньше линий ветра, спокойное отображение молний, почасовой прогноз сразу при запуске и исправления стабильности.",
   stormRisk: "Риск грозы", stormS: "Гроза", sFeels: "Ощущается", sGust: "Порывы", sStorm: "Гроза", sFog: "Туман", sSnowD: "Снег", sHum: "Влажность",
   stNo: "Нет", stMid: "Средний", stHigh: "Высокий", feelsS: "Ощущ. {t}°", moon: "Луна",
   aStorm: "<b>Штормовое предупреждение:</b> {a}–{b} грозовые ливни{x}.", aHail: ", возможен град",

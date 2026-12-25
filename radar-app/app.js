@@ -142,7 +142,6 @@ function selectTab(k) {
   day = k;
   $('days').querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.k === String(k)));
   if (!ticksBuilt) buildTicks();
-  if (playT) { stopPlay(); startPlay(); }
   render();
   if (typeof prefetch === 'function') prefetch();
 }
@@ -174,32 +173,9 @@ function shiftMins(dm) {
   mins = Math.max(0, Math.min(MAXM, m));
   render();
 }
-$('prevM').onclick = () => shiftMins(-STEP);
-$('nextM').onclick = () => shiftMins(STEP);
-$('prevH').onclick = () => shiftMins(-60);
-$('nextH').onclick = () => shiftMins(60);
-
-// Oynat / Durdur (seçili günü döngüde oynatır)
-let playT = null;
-// Zamana bağlı ilerleme: hızlı cihazda daha çok ara kare (akıcı), yavaş cihazda aynı hızda daha az kare.
-const PLAY_RATE = 10 / 120;   // dakika / ms (1 saat ≈ 0,7 sn, eskisiyle aynı hız)
-function startPlay() {
-  $('playBtn').textContent = '⏸';
-  let last = performance.now(), acc = 0;
-  const tick = (now) => {
-    if (!playT) return;
-    acc += Math.min(200, now - last) * PLAY_RATE; last = now;
-    if (acc >= 2) {                         // en az 2 dakikalık adım
-      const step = Math.floor(acc); acc -= step;
-      mins = mins + step > MAXM ? 0 : mins + step;
-      render();
-    }
-    playT = requestAnimationFrame(tick);
-  };
-  playT = requestAnimationFrame(tick);
-}
-function stopPlay() { cancelAnimationFrame(playT); playT = null; $('playBtn').textContent = '▶'; }
-$('playBtn').onclick = () => (playT ? stopPlay() : startPlay());
+// önceki / sonraki saat (tam saate oturur); zaman çubuğu parmakla sağa sola çekilir — otomatik oynatma yok
+$('prevH').onclick = () => shiftMins(mins % 60 ? -(mins % 60) : -60);
+$('nextH').onclick = () => shiftMins(60 - (mins % 60));
 
 // ═══════════════ ANA ÇİZİM ═══════════════
 let lastCardsKey = '';
@@ -231,7 +207,28 @@ const KEEP_HOURS = 26;   // günün 25 saati (saatlik şerit) + 1
 let meta = null, lastMetaRetry = 0, REG = null;
 const grids = new Map(), loading = new Map();
 
+// Tahmin dosyaları telefonda saklanır (1.2.5): bir model çalıştırmasının dosyaları hiç değişmez,
+// bu yüzden bir kez indirilen saat bir daha indirilmez → uygulama her açılışta saatlik tahmini hemen gösterir.
+// Yeni çalıştırma gelince eskileri silinir.
+const DATA_CACHE = 'wx-data-v1', META_KEY = 'wx_meta';
+async function dataFetch(url) {
+  let c = null;
+  try { c = await caches.open(DATA_CACHE); const hit = await c.match(url); if (hit) return hit; } catch {}
+  const r = await fetch(url);
+  if (r.ok && c) c.put(url, r.clone()).catch(() => {});
+  return r;
+}
+async function pruneData(path) {
+  try { const c = await caches.open(DATA_CACHE); for (const q of await c.keys()) if (!q.url.includes(path)) await c.delete(q); } catch {}
+}
 async function loadMeta() {
+  // açılışta: son bilinen çalıştırma hemen kullanılır (ağ beklenmez), ardından güncel liste kontrol edilir
+  if (!meta) {
+    try {
+      const s = JSON.parse(localStorage.getItem(META_KEY) || 'null');
+      if (s && s.m && s.m.path && s.m.t0 + s.m.hours * 3.6e6 > Date.now()) { meta = s.m; REG = s.reg || null; render(); lastCardsKey = ''; renderHours(); prefetch(); }
+    } catch {}
+  }
   try {
     const r = await fetch(DATA_URL + 'latest.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
@@ -241,6 +238,8 @@ async function loadMeta() {
       meta = m; grids.clear(); loading.clear(); REG = null;
       // isteğe bağlı ince bölge verisi (ICON-EU); yoksa sadece küresel veri kullanılır
       try { const rr = await fetch(`${DATA_URL}${m.path}region.json`, { cache: 'no-cache' }); if (rr.ok) REG = await rr.json(); } catch {}
+      try { localStorage.setItem(META_KEY, JSON.stringify({ m, reg: REG })); } catch {}
+      pruneData(m.path);
     }
     if ($('status').textContent === tx('dataFail')) setStatus('');
     render();
@@ -256,7 +255,7 @@ const hIdx = (ms) => (ms - meta.t0) / 3.6e6;
 let R_BLOCKS = 2;
 async function loadRegion(path, h) {
   try {
-    const r = await fetch(`${DATA_URL}${path}e${String(h).padStart(3, '0')}.webp`);
+    const r = await dataFetch(`${DATA_URL}${path}e${String(h).padStart(3, '0')}.webp`);
     if (!r.ok) return null;
     const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
     if (bmp.width !== REG.ni || (bmp.height !== REG.nj * 2 && bmp.height !== REG.nj * 3)) return null;
@@ -272,7 +271,7 @@ async function loadRegion(path, h) {
 }
 // Bir saatin dosyasını indirip çözer (önbelleğe koymaz)
 async function decodeHour(path, h) {
-  const r = await fetch(`${DATA_URL}${path}h${String(h).padStart(3, '0')}.webp`);
+  const r = await dataFetch(`${DATA_URL}${path}h${String(h).padStart(3, '0')}.webp`);
   if (!r.ok) throw new Error(r.status);
   const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   if (bmp.width !== GW || bmp.height < GA + 181) { bmp.close(); throw new Error('bad'); }   // beklenmeyen dosya → kullanma
@@ -519,7 +518,8 @@ function wxCode(P, SF, C, v) {
     if (SF > 0.5) return P < 0.5 ? 71 : P < 2 ? 73 : 75;
     return P < 0.5 ? 61 : P < 3 ? 63 : 65;
   }
-  return C < 0.15 ? 0 : C < 0.45 ? 1 : C < 0.8 ? 2 : 3;
+  // gökyüzü sınıfları (okta'ya yakın): açık <%20, az bulutlu <%50, çok bulutlu <%90, kapalı ≥%90
+  return C < 0.2 ? 0 : C < 0.5 ? 1 : C < 0.9 ? 2 : 3;
 }
 function isDay(lat, lon, ms) {
   const rad = Math.PI / 180, n = ms / 864e5 - 10957.5;
@@ -595,7 +595,6 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 
 const RES = 3;      // düşük çözünürlükte çizilip yumuşakça büyütülür (hız)
 const TX = 3;       // ekranda bir doku pikselinin boyu (px)
-const FLOW_H = 5;   // akış dokusu döngüsü (saat)
 const pc = document.createElement('canvas');
 pc.style.position = 'absolute';
 map.getPanes().overlayPane.appendChild(pc);
@@ -620,19 +619,13 @@ function drawForecast() {
   }
   for (let x = 0; x < W; x++) lon[x] = map.containerPointToLatLng([(x + 0.5) * RES, 0]).lng;
 
-  // akış dokusu: iki fazlı kayma, rüzgarla sürekli hareket (dikiş görünmeden)
-  const T = curHours(), ph1 = (T / FLOW_H) % 1, ph2 = (ph1 + 0.5) % 1, blend = Math.abs(1 - 2 * ph1);
   const ppd = 256 * 2 ** map.getZoom() / 360;   // ekran pikseli / boylam derecesi
   const tpd = ppd / TX, k = tpd / 111;           // derece → doku pikseli, km → doku pikseli
   // ızgara konumları satır/sütun başına bir kez hesaplanır (piksel başına nesne üretilmez → akıcı)
   const FP = F.P, FC = F.C, FS = F.SF, FU = F.U, FV = F.V, FST = F.ST, cols = F.cols;
   const cj = new Int32Array(W), ctx_ = new Float32Array(W);
   for (let x = 0; x < W; x++) { const fj = lon[x] / F.d - F.j0, j = Math.floor(fj); cj[x] = j < 0 || j >= cols - 1 ? -1 : j; ctx_[x] = fj - j; }
-  const doRain = show.rain, doCloud = show.cloud, minP = MIN_MM * 0.3, fine = F.d < 0.5;
-  let mU = 0, mV = 0;
-  for (let n = 0; n < FU.length; n++) { mU += FU[n] || 0; mV += FV[n] || 0; }
-  mU /= FU.length || 1; mV /= FV.length || 1;
-  const sLoc = Math.max(0, Math.min(1, (6 - map.getZoom()) / 3));   // uzakta yerel rüzgar, yakında ortalama
+  const doRain = show.rain, doCloud = show.cloud, minP = MIN_MM * 0.3;
   mm.fill(0); ca.fill(0); st.fill(0);
   for (let y = 0; y < H; y++) {
     const fi = lat[y] / F.d - F.i0, i = Math.floor(fi);
@@ -647,28 +640,14 @@ function drawForecast() {
     const Cc = FC[a0] * w0 + FC[a0 + 1] * w1 + FC[a2] * w2 + FC[a2 + 1] * w3;
     // yağış: kenar çizgisi yok, yoğunlukla artan opaklık (yumuşak geçiş)
     if (doRain && P >= minP) { mm[n] = P; sf[n] = FS[a0] * w0 + FS[a0 + 1] * w1 + FS[a2] * w2 + FS[a2 + 1] * w3 || 0; }
-    if (!doCloud || !(Cc > 0.04)) continue;      // bulut yoksa doku hesabı atlanır
-    const u = FU[a0] * w0 + FU[a0 + 1] * w1 + FU[a2] * w2 + FU[a2 + 1] * w3 || 0;
-    const v = FV[a0] * w0 + FV[a0 + 1] * w1 + FV[a2] * w2 + FV[a2 + 1] * w3 || 0;
+    // Bulut (1.2.5): tahmindeki bulut oranını doğrudan gösteren sakin, yarı saydam örtü.
+    // %25'in altı (açık/az bulutlu) çizilmez; hareketli doku ve iri kümeler yok → harita okunur kalır.
+    if (!doCloud || !(Cc > 0.25)) continue;
     const bx = lon[x] * tpd, by = -my[y] * tpd;
-    // doku yerel rüzgar yerine (yakınlaştıkça) ekranın ortalama rüzgarıyla kayar: ince veride
-    // yerel rüzgar farkları dokuyu girdap gibi bükmesin
-    const au = mU + (u - mU) * sLoc, av = mV + (v - mV) * sLoc;
-    let dx = (au / coslat[y]) * k * FLOW_H, dy = (-av / coslat[y]) * k * FLOW_H;
-    const dm = Math.hypot(dx, dy); if (dm > 220) { dx *= 220 / dm; dy *= 220 / dm; }
-    const nA = nz(NOISE, bx - dx * ph1, by - dy * ph1), nB = nz(NOISE, bx - dx * ph2 + 97, by - dy * ph2 + 53);
-    const nc = nA * blend + nB * (1 - blend);
-    const fA = nz(NOISE2, 2 * (bx - dx * ph1), 2 * (by - dy * ph1)), fB = nz(NOISE2, 2 * (bx - dx * ph2) + 41, 2 * (by - dy * ph2) + 17);
-    const nf = fA * blend + fB * (1 - blend);
-    // bulut örtüsü oranı kadar alan dokudan "kesilir": %30 → dağınık bulut kümeleri, %100 → kalın tabaka
-    const nn = nc * 0.7 + nf * 0.3, thr = 1 - Cc;
-    let shape = smooth(thr - 0.15, thr + 0.25, nn);
-    // ince veride (≈7 km) bulutun şekli zaten veriden gelir: doku sadece yüzeye ayrıntı katar
-    if (fine) shape = shape * 0.45 + smooth(0.06, 0.55, Cc) * (0.7 + 0.3 * nn) * 0.55;
-    // ince bulut saydam, kalın bulut beyaz ve dolgun
-    const dens = shape * (0.16 + 0.76 * Cc ** 1.4) * (0.78 + 0.22 * nf);
-    ca[n] = Math.min(0.92, dens);
-    cl[n] = 0.56 + 0.44 * smooth(0.2, 0.8, nf * 0.6 + nn * 0.4) - 0.08 * smooth(0.8, 1, Cc);   // gölgeli/parlak kısımlar, kalın çekirdek biraz gri
+    const nn = nz(NOISE, bx, by) * 0.6 + nz(NOISE2, 2 * bx, 2 * by) * 0.4;   // hafif yüzey dokusu (sabit)
+    const cov = smooth(0.25, 1, Cc);
+    ca[n] = cov * (0.08 + 0.22 * cov) * (0.85 + 0.3 * nn);   // en fazla ≈ %35 opak: harita ve yağış hep okunur
+    cl[n] = 0.82 + 0.16 * nn;
     }
   }
   const img = ctx.createImageData(W, H), D = img.data;
@@ -694,7 +673,7 @@ map.on('moveend', () => render());
 const wc = $('wind'), wctx = wc.getContext('2d');
 let particles = [], windOn = true;
 const dpr = 1;   // rüzgar çizgileri için yeterli; grafik yükü düşük kalır
-const DENSITY = 750, SPEED = 0.054;   // 30 kare/sn için
+const DENSITY = 2200, SPEED = 0.054;   // 30 kare/sn için; seyrek çizgiler (1.2.5: eskisinin ~1/3'ü)
 function windAt(px, py) {
   if (!F) return null;
   const ll = map.containerPointToLatLng([px, py]), c = cellAt(ll.lat, ll.lng);
@@ -892,13 +871,14 @@ async function placeName(lat, lon) {
 // Üst çubuk: "Türkiye · Tokat · Erbaa"
 function showPlace(info) {
   if (!info) return;
+  if (point) try { localStorage.setItem('wx_place', JSON.stringify({ lat: point.lat, lon: point.lon, info })); } catch {}
   const parts = [info.country, info.admin, info.name && info.name !== info.admin ? info.name : ''].filter(Boolean);
   $('stamp').textContent = parts.length ? parts.join(' · ') : (point ? `${point.lat.toFixed(2)}, ${point.lon.toFixed(2)}` : '');
   if (info.name || info.admin) $('fcPlace').textContent = info.name || info.admin;
 }
 function updateNow() {
   if (!point || !meta) return;
-  const t = curHours(), ms = msOf(t), v = sampleTime(hIdx(ms), point.lat, point.lon);
+  const t = curHours(), ms = msOf(t), v = sampleTime(hIdx(ms), point.lat, point.lon) || ptSample(Math.round(hIdx(ms)));
   if (!v) { $('fcNow').textContent = tx('loading'); $('fcStats').innerHTML = ''; return; }
   const [sp, dir] = windOf(v[3], v[4]);
   $('fcNow').textContent = `${Math.round(v[5])}° ${wmo(wxOf(v), isDay(point.lat, point.lon, ms))[1]} · ` +
@@ -968,6 +948,24 @@ function renderSun() {
   const hm = (m) => (m === null ? '—' : hhmm(Math.round(m) % 1440));
   $('fcSun').textContent = `🌅 ${hm(r)} · 🌇 ${hm(s)} · ${mo.ic} ${tx('moon')} %${mo.ill}`;
 }
+// Konumun saatlik değerleri küçük bir kayıtta saklanır: uygulama açılınca saatlik şerit veri dosyaları
+// çözülmeden ANINDA görünür (1.2.5). Kayıt model çalıştırması ve konumla eşleşmezse kullanılmaz.
+const PT_KEY = 'wx_pt';
+let ptStore = null;
+try { ptStore = JSON.parse(localStorage.getItem(PT_KEY) || 'null'); } catch {}
+function ptSample(h) {
+  const s = ptStore;
+  if (!s || !meta || s.path !== meta.path || !point || Math.abs(s.lat - point.lat) > 0.02 || Math.abs(s.lon - point.lon) > 0.02) return null;
+  return s.v[h] || null;
+}
+let ptSaveT;
+function ptRemember(h, v) {
+  if (!ptStore || ptStore.path !== meta.path || Math.abs(ptStore.lat - point.lat) > 0.02 || Math.abs(ptStore.lon - point.lon) > 0.02)
+    ptStore = { path: meta.path, lat: point.lat, lon: point.lon, v: {} };
+  if (ptStore.v[h]) return;
+  ptStore.v[h] = Array.from(v, (x) => Math.round(x * 100) / 100);
+  clearTimeout(ptSaveT); ptSaveT = setTimeout(() => { try { localStorage.setItem(PT_KEY, JSON.stringify(ptStore)); } catch {} }, 1500);
+}
 function renderHours() {
   if (!point) return;
   if (!meta) return;
@@ -975,9 +973,11 @@ function renderHours() {
   updateNow();
   const samples = [], nowH = day === 0 ? new Date().getHours() : 0;
   $('hours').innerHTML = Array.from({ length: 24 }, (_, i) => {
-    const ms = msOf(start + i), g = grids.get(Math.round(hIdx(ms)));
-    if (!g) return `<div class="h${i === cur ? ' sel' : ''}" data-h="${i}"><div>${pad2(i)}:00</div><div class="ic">·</div><b>…</b></div>`;
-    const v = sampleAt(g, point.lat, point.lon), [sp, dir] = windOf(v[3], v[4]), x = v.length > 11;
+    const ms = msOf(start + i), hk = Math.round(hIdx(ms)), g = grids.get(hk);
+    let v = g ? sampleAt(g, point.lat, point.lon) : ptSample(hk);
+    if (!v) return `<div class="h${i === cur ? ' sel' : ''}" data-h="${i}"><div>${pad2(i)}:00</div><div class="ic">·</div><b>…</b></div>`;
+    if (g) ptRemember(hk, v);
+    const [sp, dir] = windOf(v[3], v[4]), x = v.length > 11;
     if (x && i >= nowH) samples.push({ h: i, v });
     const gusty = x && v[6] >= 40;
     return `<div class="h${i === cur ? ' sel' : ''}${x && stormLvl(v) ? ' storm' : ''}" data-h="${i}">
@@ -1001,12 +1001,14 @@ function renderHours() {
   if (sel) $('hours').scrollTo({ left: sel.offsetLeft - $('hours').clientWidth / 2 + sel.clientWidth / 2, behavior: 'smooth' });
 }
 async function forecast(lat, lon) {
-  // kendi konumunda mavi nokta yeterli; başka bir yere dokunulunca iğne gösterilir
-  const atMe = me && Math.abs(me.lat - lat) < 1e-6 && Math.abs(me.lon - lon) < 1e-6;
-  if (atMe) { if (marker) { map.removeLayer(marker); marker = null; } }
-  else if (marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
+  // tahmin yalnız cihazın konumu için: mavi nokta yeterli, iğne yok
   $('fc').classList.add('show');
   $('fcPlace').textContent = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+  // aynı yerin adı kayıtlıysa hemen göster (ad sorgusu beklenmez)
+  try {
+    const c = JSON.parse(localStorage.getItem('wx_place') || 'null');
+    if (c && Math.abs(c.lat - lat) < 0.02 && Math.abs(c.lon - lon) < 0.02) { point = { lat, lon }; showPlace(c.info); }
+  } catch {}
   $('fcNow').textContent = tx('loading');
   $('hours').innerHTML = '';
   placeName(lat, lon).then(showPlace);
@@ -1027,11 +1029,8 @@ window.wxBack = () => {
   if (!sheet.classList.contains('mini')) { setMini(true); return true; }
   return false;
 };
-map.on('click', (e) => {
-  if (!sheet.classList.contains('mini')) { setMini(true); return; }
-  setMini(false);
-  forecast(e.latlng.lat, e.latlng.lng);
-});
+// Haritaya dokunmak konumu DEĞİŞTİRMEZ (tahmin her zaman cihazın kendi konumu için): yalnız paneli açar/kapatır
+map.on('click', () => setMini(!sheet.classList.contains('mini')));
 map.on('dragstart', () => setMini(true));
 { // panel üzerinde parmakla yukarı/aşağı kaydırma (saat çubuğu ve saat kartları hariç)
   let y0 = null;
@@ -1053,20 +1052,28 @@ function gotLocation(p) {
   if (meDot) meDot.setLatLng(ll);
   else meDot = L.marker(ll, { interactive: false, keyboard: false, zIndexOffset: 1000,
     icon: L.divIcon({ className: 'me', iconSize: [22, 22], html: '<i></i>' }) }).addTo(map);
-  if (first) { map.flyTo(ll, Math.max(map.getZoom(), 8)); forecast(me.lat, me.lon); }
+  try { localStorage.setItem('wx_loc', JSON.stringify({ lat: +me.lat.toFixed(3), lon: +me.lon.toFixed(3) })); } catch {}
+  window.WX_LOC_DONE = true;
+  if (first) {
+    // açılışta son bilinen konum zaten gösteriliyorsa ve çok yakınsa harita zıplamaz
+    const near = point && km(point.lat, point.lon, me.lat, me.lon) < 3;
+    if (!near) map.flyTo(ll, Math.max(map.getZoom(), 8));
+    forecast(me.lat, me.lon);
+  }
   // konum bulundu: izlemeyi bırak (pil); uygulamaya geri dönülünce bir kez yenilenir
   if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
 }
 // Konum sürekli izlenir: ilk konum gelince haritada gösterilir; izin sonradan verilse de konum gelince çalışır.
 function locate(fromUser) {
   if (!navigator.geolocation) { $('stamp').textContent = tx('noLoc'); return; }
-  if (!me) $('stamp').textContent = tx('locating');
+  if (!me && !point) $('stamp').textContent = tx('locating');
   if (watchId !== null) { if (fromUser) toast(tx('locWait'), 3500); return; }
   watchId = navigator.geolocation.watchPosition(gotLocation, (e) => {
     if (e.code !== 1) return;            // geçici hata/zaman aşımı: izlemeye devam
     navigator.geolocation.clearWatch(watchId); watchId = null;
     if (!me) $('stamp').textContent = tx('tapLoc');
     if (fromUser) toast(tx('locDenied'), 4000);
+    window.WX_LOC_DONE = true;
   }, { enableHighAccuracy: true, maximumAge: 600000 });   // GPS dahil tüm kaynaklar (yalnız ağ konumu olmayan cihazlar için)
 }
 const goMe = () => { map.flyTo([me.lat, me.lon], Math.max(map.getZoom(), 8)); forecast(me.lat, me.lon); };
@@ -1095,9 +1102,14 @@ $('aboutClose').onclick = () => $('about').classList.remove('show');
 $('about').onclick = (e) => { if (e.target.id === 'about') $('about').classList.remove('show'); };
 $('privacyBtn').onclick = () => openUrl(window.WX_PRIVACY_URL || 'gizlilik.html');
 $('consentBtn').onclick = () => window.WX_ADS && WX_ADS.showPrivacyOptions && WX_ADS.showPrivacyOptions();
-$('appVer').textContent = tx('version', { v: '1.2.2' });
+$('appVer').textContent = tx('version', { v: window.WX_APP_VER });
 
 // ═══════════════ BAŞLAT ═══════════════
+// son bilinen konum hemen gösterilir (GPS beklenmez); GPS konumu gelince güncellenir
+try {
+  const l = JSON.parse(localStorage.getItem('wx_loc') || 'null');
+  if (l && isFinite(l.lat) && isFinite(l.lon)) { map.setView([l.lat, l.lon], Math.max(map.getZoom(), 8)); forecast(l.lat, l.lon); }
+} catch {}
 resetParticles();
 selectTab(0);
 loadMeta();

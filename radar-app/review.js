@@ -8,8 +8,8 @@
   if (!Review) return;
 
   const KEY = 'wx_review';
-  const MIN_OPENS = 3;               // en az 3 açılış
-  const MIN_DAYS = 1;                // ilk açılıştan en az 1 gün sonra
+  const MIN_OPENS = 2;               // ikinci açılışta (ilk açılışta izin pencereleri var)
+  const MIN_DAYS = 0;
   const AGAIN_DAYS = 60;             // tekrar sormadan önce beklenecek gün
   const DAY = 864e5;
 
@@ -30,5 +30,5 @@
     s.asked = Date.now();
     save();
     Promise.resolve(Review.requestReview()).catch(() => {});
-  }, 20000);
+  }, 15000);
 })();

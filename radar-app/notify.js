@@ -175,4 +175,18 @@
     schedule(false);
   }, 5000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(false); });
+
+  // Girişte izin (1.2.5): konum izni cevaplanınca bildirim izni de hemen sorulur (iki pencere üst üste binmez)
+  (async () => {
+    if (!isOn()) return;
+    for (let i = 0; i < 120 && !window.WX_LOC_DONE; i++) await new Promise((r) => setTimeout(r, 500));
+    try {
+      const p = await LN.checkPermissions();
+      if ((p.display === 'prompt' || p.display === 'prompt-with-rationale') && !asked) {
+        asked = true;
+        const q = await LN.requestPermissions();
+        if (q.display === 'granted') schedule(true);
+      }
+    } catch {}
+  })();
 })();
