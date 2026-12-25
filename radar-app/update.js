@@ -11,7 +11,7 @@
   if (!U) return;
   const IOS = Cap.getPlatform() === 'ios';
   const APPLE_ID = '6848788857';
-  const APP_VER = '1.2.3';   // bu sürüm (mağaza sürümüyle aynı tutulur)
+  const APP_VER = '1.2.4';   // bu sürüm (mağaza sürümüyle aynı tutulur)
   const KEY = 'wx_upd', DAY = 864e5;
 
   const store = () => Promise.resolve(U.openAppStore(IOS ? { appId: APPLE_ID } : {})).catch(() => {});
@@ -66,7 +66,7 @@
     try {
       if ((await LN.checkPermissions()).display !== 'granted') return;
       const at = new Date(); at.setDate(at.getDate() + 1); at.setHours(12, 0, 0, 0);
-      await LN.schedule({ notifications: [{ id: 7390, title: '⬆️ ' + tx('updTitle'), body: tx('updText'), schedule: { at, allowWhileIdle: true },
+      await LN.schedule({ notifications: [{ id: 7390, title: '⬆️ ' + tx('updTitle'), body: tx('updText'), schedule: { at, allowWhileIdle: true }, isExactNotification: false,
         channelId: 'gunluk', smallIcon: 'ic_stat_cloud', iconColor: '#2F7CF6', autoCancel: true }] });
     } catch { /* yok say */ }
   }

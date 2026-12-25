@@ -1003,6 +1003,13 @@ async function forecast(lat, lon) {
 const sheet = $('sheet');
 const setMini = (on) => sheet.classList.toggle('mini', on);
 $('grip').onclick = () => setMini(!sheet.classList.contains('mini'));
+// Android geri tuşu (MainActivity çağırır): önce açık pencereyi kapat; kapatacak bir şey yoksa false döner
+window.wxBack = () => {
+  const cb = document.getElementById('camBox');
+  if (cb && cb.style.display === 'block') { cb.querySelector('.camX').click(); return true; }
+  if (!sheet.classList.contains('mini')) { setMini(true); return true; }
+  return false;
+};
 map.on('click', (e) => {
   if (!sheet.classList.contains('mini')) { setMini(true); return; }
   setMini(false);

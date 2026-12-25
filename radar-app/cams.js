@@ -10,7 +10,8 @@
     en: { cams: 'Live cameras', ltg: 'Lightning (satellite, last 10 min)', close: 'Close', full: 'Full screen' },
   };
   const s = (k) => (S[LANG] || S.en)[k];
-  const show = { cam: true, ltg: true };
+  const YT_PAGE = 'https://meak60.github.io/hava-radari/yt.html';
+  const show = { cam: true, ltg: false };   // şimşek varsayılan kapalı, ⚡ ile açılır
 
   const side = document.querySelector('.side');
   const mk = (id, icon, title) => {
@@ -18,6 +19,7 @@
     side.appendChild(b); return b;
   };
   const bCam = mk('tCam', '📷', s('cams')), bLtg = mk('tLtg', '⚡', s('ltg'));
+  bLtg.classList.toggle('on', show.ltg);
 
   // ═══════════ KAMERALAR ═══════════
   // canlı yayınlar her zaman (uzakta seyreltilmiş), fotoğraf kameraları yakında
@@ -68,8 +70,9 @@
     vid.innerHTML = '';
     if ((c.t || 'yt') === 'yt') {
       const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&modestbranding=1`;
-      f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      // YouTube oynatıcısı sitemizdeki yt.html içinden açılır: iOS'ta uygulama adresi kaynak olarak gitmediği için doğrudan yerleştirme hata 153 verir
+      f.src = YT_PAGE + '?v=' + c.id;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin';
       vid.appendChild(f); src.textContent = '';
     } else {
       const im = document.createElement('img'); im.alt = c.name;
@@ -92,7 +95,7 @@
     g.fillStyle = gr; g.fillRect(0, 0, 96, 96); }
 
   let pts = [], ltgOn = false, raf = 0, fetchT = 0, reqId = 0;
-  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  const DPR = 1;   // telefonun grafik birimini yormamak için tam çözünürlük kullanılmaz
   function sizeCanvas() {
     const sz = map.getSize();
     lc.width = sz.x * DPR; lc.height = sz.y * DPR; lc.style.width = sz.x + 'px'; lc.style.height = sz.y + 'px';
@@ -124,7 +127,7 @@
         out.push({ ll, w: Math.min(1, e.n / 6), next: now + Math.random() * 2500, t0: -1e9, bolt: null });
       }
       out.sort((a, b2) => b2.w - a.w);
-      pts = out.slice(0, 700);
+      pts = out.slice(0, 120);
     } catch (e) { /* ağ yoksa sessiz geç */ }
   }
 
@@ -139,35 +142,36 @@
   // tek çakmanın parlaklığı: 2-3 hızlı titreşim, sonra sönme (0..1)
   const flash = (dt) => dt < 0 || dt > 700 ? 0 : Math.max(Math.exp(-dt / 70), 0.8 * Math.exp(-Math.abs(dt - 120) / 45), 0.55 * Math.exp(-Math.abs(dt - 260) / 60));
 
+  let lastF = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (now - lastF < 50) return;   // saniyede en fazla 20 kare
+    lastF = now;
     lx.setTransform(DPR, 0, 0, DPR, 0, 0);
     lx.clearRect(0, 0, lc.width, lc.height);
     if (!pts.length) return;
     const zf = Math.max(0.6, Math.min(1.6, (map.getZoom() - 3) / 4));
-    lx.globalCompositeOperation = 'lighter';
-    for (const p of pts) {
+        for (const p of pts) {
       if (now >= p.next) {
         p.t0 = now; p.next = now + 900 + Math.random() * (5200 - 3200 * p.w);
-        p.bolt = Math.random() < 0.35 + 0.4 * p.w ? makeBolt((22 + 26 * p.w) * zf) : null;
+        p.bolt = Math.random() < 0.25 + 0.3 * p.w ? makeBolt((12 + 12 * p.w) * zf) : null;
       }
       const c = map.latLngToContainerPoint(p.ll), f = flash(now - p.t0);
-      lx.globalAlpha = 0.13 + 0.12 * p.w; const r0 = (10 + 7 * p.w) * zf;   // sürekli hafif iz: burada fırtına var
+      lx.globalAlpha = 0.10 + 0.08 * p.w; const r0 = (4 + 3 * p.w) * zf;   // sürekli hafif iz: burada fırtına var
       lx.drawImage(glow, c.x - r0, c.y - r0, r0 * 2, r0 * 2);
       if (f < 0.02) continue;
-      const r = (16 + 22 * p.w) * zf * (0.7 + 0.5 * f);
-      lx.globalAlpha = Math.min(1, f * 1.1);
+      const r = (7 + 8 * p.w) * zf * (0.7 + 0.4 * f);
+      lx.globalAlpha = Math.min(0.6, f * 0.6);
       lx.drawImage(glow, c.x - r, c.y - r, r * 2, r * 2);
       if (p.bolt && f > 0.25) {
-        lx.save(); lx.translate(c.x, c.y - (18 + 20 * p.w) * zf * 0.5);
-        lx.strokeStyle = 'rgba(255,255,240,' + Math.min(1, f * 1.3) + ')'; lx.lineJoin = 'round';
-        lx.shadowColor = 'rgba(255,215,80,1)'; lx.shadowBlur = 10;
+        lx.save(); lx.translate(c.x, c.y - (12 + 12 * p.w) * zf * 0.5);
+        lx.strokeStyle = 'rgba(255,240,190,' + Math.min(0.8, f) + ')'; lx.lineJoin = 'round';
         const path = (a, wdt) => { lx.lineWidth = wdt; lx.beginPath(); lx.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) lx.lineTo(a[i][0], a[i][1]); lx.stroke(); };
-        path(p.bolt.seg, 2.2 * zf); if (p.bolt.br) path(p.bolt.br, 1.2 * zf);
+        path(p.bolt.seg, 1.4 * zf); if (p.bolt.br) path(p.bolt.br, 0.8 * zf);
         lx.restore();
       }
     }
-    lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over';
+    lx.globalAlpha = 1;
   }
 
   function setLtg(on) {
