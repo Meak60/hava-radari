@@ -35,3 +35,5 @@
 -keep class androidx.room.** { *; }
 -keep class androidx.startup.** { *; }
 -keep class * implements androidx.startup.Initializer { <init>(); }
+# Sınıf adları karıştırılmaz: paket 10 MB altında kalır, hata kayıtları okunur kalır
+-dontobfuscate

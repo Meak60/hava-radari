@@ -50,6 +50,7 @@ android {
         release {
             if (ksFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true
+            ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64' }   // 32 bit x86 (eski emülatörler) mağaza paketine girmez
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -68,6 +69,13 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+// -dontobfuscate ile eşleme dosyası gereksiz; pakete boş girer (mağaza yükleme sınırı için küçük paket)
+afterEvaluate {
+    tasks.matching { it.name == 'minifyReleaseWithR8' }.configureEach {
+        doLast { fileTree(layout.buildDirectory.dir('outputs/mapping/release')).matching { include 'mapping.txt' }.each { it.text = '' } }
+    }
+}
+
 
 try {
     def servicesJSON = file('google-services.json')

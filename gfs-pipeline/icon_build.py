@@ -46,8 +46,11 @@ def latest_run():
     runs = re.findall(r'href="(\d{4}-\d\d-\d\dT\d\d)%3A00/"', get(BASE + "WW/r/").decode())
     for r in sorted(runs, reverse=True):
         run = dt.datetime.fromisoformat(r + ":00+00:00")
-        try:   # son dosyası da yayınlanmış koşu
-            get(f"{BASE}WW/r/{r}%3A00/s/PT030H00M.grib2")
+        if run.hour % 6:          # 03/09/15/21 koşuları yalnız 30 saat ileri gider
+            continue
+        try:   # son saatleri de yayınlanmış (tamamlanmış) koşu
+            for v in ("WW", "TOT_PREC", "LPI_CON_MAX"):
+                get(f"{BASE}{v}/r/{r}%3A00/s/PT078H00M.grib2")
             return run
         except Exception:
             continue
@@ -104,27 +107,34 @@ def main():
         step = int((vt - run).total_seconds() // 3600)
         if step < 1 or step > 78:
             continue
-        tp = field("TOT_PREC", run, step)
-        tp0 = prev_tp if prev_tp is not None and prev_tp[0] == step - 1 else (step - 1, field("TOT_PREC", run, step - 1))
-        prec = R(np.maximum(tp - tp0[1], 0))
-        prev_tp = (step, tp)
-        lo, mi, hi = (R(field(v, run, step)) / 100 for v in ("CLCL", "CLCM", "CLCH"))
-        cloud = np.clip(np.maximum.reduce([lo, mi, HIGH_W * hi]), 0, 1)
-        ww = R(field("WW", run, step))
-        snow = ((ww >= 70) & (ww <= 79)) | (ww == 85) | (ww == 86)
-        t2 = R(field("T_2M", run, step)) - 273.15
-        u, v = R(field("U_10M", run, step)), R(field("V_10M", run, step))
-        A = np.stack([np.round(cloud * 25) * 4 * 2.55,
-                      np.where(prec < 0.05, 0, np.sqrt(prec) * 50),
-                      snow * 255.0], axis=-1)
-        B = np.stack([(t2 + 60) * 2, u * 2 + 128, v * 2 + 128], axis=-1)
-        cape, lpi, fzl = R(field("CAPE_ML", run, step)), R(field("LPI_CON_MAX", run, step)), R(field("HZEROCL", run, step))
-        hp = hail_prob(cape, lpi, fzl, prec)
-        C = np.stack([hp * 2.55, cape / 20, lpi * 5], axis=-1)
-        img = np.clip(np.rint(np.concatenate([A, B, C], axis=0)), 0, 255).astype(np.uint8)
-        Image.fromarray(img, "RGB").save(f"{outdir}/e{h:03d}.webp", "WEBP", lossless=True, method=5)
-        made.append(h)
-        print(f"e{h:03d} ({vt:%d %H}Z)", flush=True)
+        try:
+            tp = field("TOT_PREC", run, step)
+            tp0 = prev_tp if prev_tp is not None and prev_tp[0] == step - 1 else (step - 1, field("TOT_PREC", run, step - 1))
+            prec = R(np.maximum(tp - tp0[1], 0))
+            prev_tp = (step, tp)
+            lo, mi, hi = (R(field(v, run, step)) / 100 for v in ("CLCL", "CLCM", "CLCH"))
+            cloud = np.clip(np.maximum.reduce([lo, mi, HIGH_W * hi]), 0, 1)
+            ww = R(field("WW", run, step))
+            snow = ((ww >= 70) & (ww <= 79)) | (ww == 85) | (ww == 86)
+            t2 = R(field("T_2M", run, step)) - 273.15
+            u, v = R(field("U_10M", run, step)), R(field("V_10M", run, step))
+            A = np.stack([np.round(cloud * 25) * 4 * 2.55,
+                          np.where(prec < 0.05, 0, np.sqrt(prec) * 50),
+                          snow * 255.0], axis=-1)
+            B = np.stack([(t2 + 60) * 2, u * 2 + 128, v * 2 + 128], axis=-1)
+            cape, lpi, fzl = R(field("CAPE_ML", run, step)), R(field("LPI_CON_MAX", run, step)), R(field("HZEROCL", run, step))
+            hp = hail_prob(cape, lpi, fzl, prec)
+            C = np.stack([hp * 2.55, cape / 20, lpi * 5], axis=-1)
+            img = np.clip(np.rint(np.concatenate([A, B, C], axis=0)), 0, 255).astype(np.uint8)
+            Image.fromarray(img, "RGB").save(f"{outdir}/e{h:03d}.webp", "WEBP", lossless=True, method=5)
+            made.append(h)
+            print(f"e{h:03d} ({vt:%d %H}Z)", flush=True)
+        except Exception as e:      # saat henüz yayınlanmamış / indirilemedi: üretilenlerle devam
+            print(f"e{h:03d} atlandı: {e}", flush=True)
+            if made:
+                break
+    if not made:
+        raise SystemExit("ICON-EU: hiç saat üretilemedi")
     json.dump(dict(lo0=LO0, la1=LA1, res=RES, ni=REG_NI, nj=REG_NJ, first=min(made), last=max(made),
                    run=run.isoformat(), source="DWD ICON-EU (CC BY 4.0)", blocks=3),
               open(f"{outdir}/region.json", "w"))
