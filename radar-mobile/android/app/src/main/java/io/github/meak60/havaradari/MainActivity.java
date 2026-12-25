@@ -16,9 +16,11 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        CrashInfo.install(this);              // beklenmedik kapanmanın sebebini sakla
         registerPlugin(WidgetBridge.class);   // ana ekran widget'ı için köprü
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        CrashInfo.showIfAny(this);            // önceki açılış beklenmedik kapandıysa sebebini göster
 
         // Telefon hafıza için haritayı çizen WebView'i kapatırsa uygulama çökmesin: sayfayı yeniden aç
         bridge.addWebViewListener(new WebViewListener() {

@@ -1,5 +1,5 @@
 // Uygulama kabuğunu önbelleğe al; hava verisi her zaman ağdan gelir.
-const CACHE = 'radar-v22';
+const CACHE = 'radar-v23';
 const SHELL = ['./', 'index.html', 'app.js', 'cams.js', 'config.js', 'ads.js', 'i18n.js', 'notify.js', 'review.js', 'widget.js', 'geo.js', 'update.js', 'places.json', 'borders.json', 'manifest.webmanifest', 'icon.svg',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js'];
 self.addEventListener('install', (e) => {
