@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Boran – canlı kamera</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<script>
+// Uygulama içindeki canlı kamera penceresi: YouTube'un resmi yerleştirme oynatıcısı, değiştirilmeden.
+// Uygulamanın kendi adresi (capacitor://localhost) YouTube'a kaynak olarak gitmediği için
+// oynatıcı bu sayfanın içinden açılır (YouTube hata 153'ü önler).
+(function () {
+  var v = new URLSearchParams(location.search).get('v') || '';
+  if (!/^[\w-]{11}$/.test(v)) return;
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + v +
+    '?autoplay=1&mute=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&modestbranding=1';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.title = 'YouTube';
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
