@@ -1,35 +1,44 @@
 Boran: Tiempo y Radar
 
-Nubes, lluvia, nieve y viento hora a hora durante 4 días en un mapa animado.
+Lluvia, nieve y viento hora a hora en un mapa. Cámaras, rayos y avisos.
 
-Boran muestra nubes, lluvia, nieve y viento en un mapa animado, hora a hora. Ve de un vistazo cuándo y dónde llegará la lluvia o la nieve.
+Boran muestra la lluvia, la nieve, las nubes y el viento en un mapa, hora a hora. Ve de un vistazo cuándo y dónde llegará la lluvia o la nieve.
 
-◆ MAPA DE PRONÓSTICO POR HORAS A 4 DÍAS
-Mueve el control deslizante o pulsa ▶ para ver hoy, mañana y los dos días siguientes, y observa cómo avanzan las nubes y la precipitación.
+★ NOVEDADES DE LA VERSIÓN 1.2.5
+• Pronósticos más precisos: ahora se combinan los modelos meteorológicos europeo y estadounidense.
+• Pronóstico detallado (unos 7 km) de 5 días para Turquía y su entorno.
+• Pantalla más limpia y legible, con nubes ligeras y tranquilas.
+• El pronóstico por horas aparece al instante al abrir la app.
+
+◆ MAPA POR HORAS DE 4 DÍAS
+Desliza la barra de tiempo con el dedo y mira cómo avanzan la lluvia, la nieve y las nubes hoy, mañana y los dos días siguientes.
 
 ◆ LLUVIA Y NIEVE EN COLORES DISTINTOS
-La lluvia se muestra en azul y la nieve en rosa. Cuanto más oscuro, más intensa.
+La lluvia es azul y la nieve rosa. Cuanto más oscuro el color, más intensa la precipitación.
 
-◆ FLUJO DE VIENTO EN VIVO
-La dirección y la fuerza del viento aparecen como líneas en movimiento.
+◆ CÁMARAS EN DIRECTO
+Más de 2.300 cámaras en directo de todo el mundo: mira con tus propios ojos cómo está el cielo ahora.
 
-◆ AVISO DE PRECIPITACIÓN CADA MAÑANA
-Cada mañana a las 07:30 recibes la previsión del día para tu ubicación: cuándo empieza la lluvia o la nieve, cuánto dura y la temperatura. Se desactiva con un toque.
+◆ MAPA DE RAYOS
+Rayos de los últimos minutos en Europa, África y Oriente Medio.
 
-◆ TU UBICACIÓN Y PRONÓSTICO PUNTUAL
-La barra superior muestra dónde estás (país · región · localidad). Toca cualquier punto del mapa para ver temperatura, estado del cielo, nubes, precipitación y viento hora a hora.
+◆ AVISO CADA MAÑANA
+Cada mañana a las 07:30, el plan del día para tu ubicación: cuándo empieza la lluvia o la nieve, cuánto dura y qué temperatura hará. Se desactiva con un toque.
+
+◆ PRONÓSTICO PARA TU UBICACIÓN
+Tu ubicación se detecta automáticamente. Temperatura por horas, sensación térmica, viento y ráfagas, humedad, riesgo de tormenta, salida y puesta del sol y fase lunar.
+
+◆ TEMPERATURAS DE CIUDADES Y FLUJO DEL VIENTO
+Temperaturas de las ciudades en el mapa y líneas que muestran la dirección y la fuerza del viento.
 
 ◆ MAPA SATELITAL Y NOCTURNO
-Cambia entre imagen satelital y mapa de luces nocturnas.
+Cambia entre imagen satelital y mapa nocturno con las luces de las ciudades; la vista nocturna se activa sola al anochecer.
 
-◆ MÓVIL Y TABLET, 10 IDIOMAS
-Funciona en móviles y tablets, en vertical y horizontal. Se abre en el idioma de tu teléfono.
+◆ TELÉFONO Y TABLET, 10 IDIOMAS
+Se abre en el idioma de tu teléfono. Sin cuenta; tu ubicación solo se usa en tu teléfono y nunca se envía a ningún servidor.
 
-◆ LIGERA Y RESPETUOSA CON TU PRIVACIDAD
-Sin cuentas. Tu ubicación solo se usa en tu teléfono y nunca se envía a ningún servidor.
+Fuentes de datos: NOAA GFS; © ECMWF datos abiertos (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); rayos © EUMETSAT; mapa satelital NASA GIBS; fronteras Natural Earth; nombres de lugares GeoNames (CC BY 4.0). Las transmisiones pertenecen a sus propietarios. Estas organizaciones no respaldan ni aprueban esta app.
 
-Fuentes de datos: los pronósticos se generan con el modelo numérico NOAA GFS; mapa satelital de NASA GIBS, fronteras de Natural Earth y nombres de lugares de GeoNames (CC BY 4.0). La NOAA y la NASA no respaldan ni aprueban esta aplicación.
+Nota: los pronósticos se generan automáticamente y son solo informativos. En situaciones de seguridad, sigue los avisos oficiales de tu servicio meteorológico.
 
-Nota: los pronósticos se generan automáticamente y son solo informativos. Para decisiones de seguridad, sigue los avisos oficiales de tu servicio meteorológico.
-
-La aplicación es gratuita y contiene anuncios.
+La app es gratuita y contiene anuncios.

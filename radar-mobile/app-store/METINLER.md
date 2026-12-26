@@ -15,7 +15,7 @@ Yağmur, kar ve rüzgar haritası
 ```
 **Tanıtım metni** (75/170)
 ```
-Bulut, yağmur, kar ve rüzgar 4 gün boyunca saat saat, animasyonlu haritada.
+Yağmur, kar ve rüzgar saat saat haritada. Canlı kamera, şimşek ve bildirim.
 ```
 **Anahtar kelimeler** (96/100)
 ```
@@ -23,33 +23,42 @@ hava,durumu,radar,yağmur,kar,rüzgar,tahmin,bulut,yağış,meteoroloji,saatlik,
 ```
 **Açıklama**
 ```
-Boran; bulutları, yağmuru, karı ve rüzgarı harita üzerinde saat saat, animasyonlu olarak gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
+Boran; yağmuru, karı, bulutları ve rüzgarı harita üzerinde saat saat gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
 
-◆ 4 GÜNLÜK SAATLİK TAHMİN HARİTASI
-Bugün, yarın ve sonraki iki gün için kaydırıcıyı hareket ettirin ya da ▶ ile oynatın; bulutların ve yağış alanlarının nasıl ilerlediğini izleyin.
+★ YENİ – SÜRÜM 1.2.5
+• Daha isabetli tahmin: Avrupa ve ABD hava modelleri birlikte kullanılıyor.
+• Türkiye ve çevresi için 5 gün boyunca ayrıntılı (yaklaşık 7 km) tahmin.
+• Daha sade, okunur ekran; ince ve sakin bulut görünümü.
+• Saatlik tahmin açılışta anında görünür.
+
+◆ SAAT SAAT 4 GÜNLÜK HARİTA
+Zaman çubuğunu parmağınızla kaydırın; bugün, yarın ve sonraki iki gün boyunca yağmurun, karın ve bulutların nasıl ilerlediğini görün.
 
 ◆ YAĞMUR VE KAR AYRI RENKTE
 Yağmur maviyle, kar pembeyle gösterilir. Renk koyulaştıkça yağış şiddetlenir.
 
-◆ CANLI RÜZGAR AKIŞI
-Rüzgarın yönü ve gücü haritada akan çizgilerle görünür.
+◆ CANLI KAMERALAR
+Dünyanın dört bir yanından 2.300'den fazla canlı kamera: gökyüzünün şu an nasıl olduğunu kendi gözünüzle görün.
 
-◆ HER SABAH YAĞIŞ BİLDİRİMİ
-Her sabah 07:30'da bulunduğunuz yer için günün planı gelir: kar ya da yağmur ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Tek dokunuşla kapatılabilir.
+◆ ŞİMŞEK HARİTASI
+Avrupa, Afrika ve Orta Doğu'da son dakikalarda çakan yıldırımlar haritada.
 
-◆ BULUNDUĞUNUZ YER VE NOKTA TAHMİNİ
-Üst çubukta bulunduğunuz yer yazar (ör. Türkiye · Tokat · Erbaa). Haritada herhangi bir yere dokunun: o nokta için saatlik sıcaklık, hava durumu, bulut, yağış ve rüzgar bilgisi gelir.
+◆ HER SABAH BİLDİRİM
+Her sabah 07:30'da bulunduğunuz yer için günün planı: yağmur ya da kar ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Tek dokunuşla kapatılabilir.
+
+◆ BULUNDUĞUNUZ YERİN TAHMİNİ
+Konumunuz otomatik bulunur. Saatlik sıcaklık, hissedilen sıcaklık, rüzgar ve hamle, nem, fırtına riski, gün doğumu, gün batımı ve ay evresi.
+
+◆ ŞEHİR SICAKLIKLARI VE RÜZGAR AKIŞI
+Haritada şehirlerin sıcaklığı ve rüzgarın yönünü, gücünü gösteren akan çizgiler.
 
 ◆ UYDU VE GECE HARİTASI
-Uydu görüntüsü ile gece ışıkları haritası arasında geçiş yapın.
+Uydu görüntüsü ile şehir ışıklı gece haritası arasında geçiş yapın; akşam olunca gece görünümü kendiliğinden açılır.
 
 ◆ TELEFON VE TABLET, 10 DİL
-Telefonda ve tablette, dikey ve yatay kullanıma uygun. Telefonunuzun dilinde açılır.
+Telefonunuzun dilinde açılır. Hesap gerekmez; konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
 
-◆ HAFİF VE GİZLİLİĞE SAYGILI
-Hesap gerekmez. Konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
-
-Veri kaynakları: Tahminler NOAA GFS sayısal hava modelinden üretilir; uydu haritası NASA GIBS'ten, ülke sınırları Natural Earth'ten, yer adları GeoNames'ten (CC BY 4.0) gelir. NOAA ve NASA bu uygulamayı desteklemez veya onaylamaz.
+Veri kaynakları: NOAA GFS; © ECMWF açık veri (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); şimşek © EUMETSAT; uydu haritası NASA GIBS; sınırlar Natural Earth; yer adları GeoNames (CC BY 4.0). Canlı yayınlar sahiplerine aittir. Bu kurumlar uygulamayı desteklemez veya onaylamaz.
 
 Not: Tahminler otomatik üretilir ve bilgilendirme amaçlıdır. Can ve mal güvenliğini ilgilendiren durumlarda resmi meteoroloji uyarılarını esas alın.
 
@@ -66,9 +75,9 @@ Boran Weather & Radar
 ```
 Rain, snow and wind map
 ```
-**Tanıtım metni** (71/170)
+**Tanıtım metni** (75/170)
 ```
-Clouds, rain, snow and wind hour by hour for 4 days on an animated map.
+Rain, snow and wind hour by hour on a map. Live cams, lightning and alerts.
 ```
 **Anahtar kelimeler** (97/100)
 ```
@@ -76,33 +85,42 @@ weather,radar,rain,snow,wind,forecast,clouds,precipitation,hourly,satellite,stor
 ```
 **Açıklama**
 ```
-Boran shows clouds, rain, snow and wind on an animated map, hour by hour. See at a glance when and where the rain or snow is coming.
+Boran shows rain, snow, clouds and wind on a map, hour by hour. See at a glance when and where the rain or snow is coming.
 
-◆ 4-DAY HOURLY FORECAST MAP
-Move the slider or press ▶ to play today, tomorrow and the next two days, and watch clouds and precipitation move.
+★ NEW IN VERSION 1.2.5
+• More accurate forecasts: European and US weather models are now combined.
+• Detailed (about 7 km) 5-day forecast for Turkey and the surrounding region.
+• A cleaner, easier-to-read screen with light, calm clouds.
+• The hourly forecast appears instantly when you open the app.
+
+◆ 4-DAY HOURLY MAP
+Drag the time bar with your finger and watch rain, snow and clouds move through today, tomorrow and the next two days.
 
 ◆ RAIN AND SNOW IN DIFFERENT COLORS
-Rain is shown in blue, snow in pink. The darker the color, the heavier the precipitation.
+Rain is blue, snow is pink. The darker the color, the heavier the precipitation.
 
-◆ LIVE WIND FLOW
-Wind direction and strength appear as flowing lines on the map.
+◆ LIVE CAMERAS
+More than 2,300 live cameras around the world: see what the sky looks like right now with your own eyes.
 
-◆ MORNING PRECIPITATION NOTIFICATION
-Every morning at 07:30 you get the day's outlook for your location: when rain or snow starts, how long it lasts and the temperature range. Turn it off with one tap.
+◆ LIGHTNING MAP
+Lightning strikes from the last few minutes across Europe, Africa and the Middle East.
 
-◆ YOUR LOCATION AND POINT FORECAST
-The top bar shows where you are (country · region · town). Tap anywhere on the map for hourly temperature, conditions, cloud cover, precipitation and wind at that point.
+◆ MORNING NOTIFICATION
+Every morning at 07:30, the day's outlook for your location: when rain or snow starts, how long it lasts and the temperature range. Turn it off with one tap.
+
+◆ FORECAST FOR WHERE YOU ARE
+Your location is found automatically. Hourly temperature, feels-like, wind and gusts, humidity, storm risk, sunrise, sunset and moon phase.
+
+◆ CITY TEMPERATURES AND WIND FLOW
+City temperatures on the map and flowing lines that show wind direction and strength.
 
 ◆ SATELLITE AND NIGHT MAP
-Switch between satellite imagery and the night-lights map.
+Switch between satellite imagery and a night map with city lights; the night view turns on by itself in the evening.
 
 ◆ PHONE AND TABLET, 10 LANGUAGES
-Works on phones and tablets, in portrait and landscape. Opens in your phone's language.
+Opens in your phone's language. No account needed; your location is used only on your phone and is never sent to a server.
 
-◆ LIGHT AND PRIVATE
-No account needed. Your location is used only on your phone and is never sent to a server.
-
-Data sources: forecasts are produced from the NOAA GFS numerical weather model; satellite map from NASA GIBS, country borders from Natural Earth, place names from GeoNames (CC BY 4.0). NOAA and NASA do not endorse or approve this app.
+Data sources: NOAA GFS; © ECMWF open data (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); lightning © EUMETSAT; satellite map NASA GIBS; borders Natural Earth; place names GeoNames (CC BY 4.0). Live streams belong to their owners. These organisations do not endorse or approve this app.
 
 Note: forecasts are generated automatically and are for information only. For safety-critical decisions, follow your national weather service's official warnings.
 
@@ -119,9 +137,9 @@ Boran 天气与雷达
 ```
 雨、雪和风的动画地图
 ```
-**Tanıtım metni** (24/170)
+**Tanıtım metni** (29/170)
 ```
-动画地图逐小时显示未来 4 天的云、雨、雪和风。
+地图逐小时显示雨、雪和风。实时摄像头、闪电地图和每日提醒。
 ```
 **Anahtar kelimeler** (34/100)
 ```
@@ -129,37 +147,46 @@ Boran 天气与雷达
 ```
 **Açıklama**
 ```
-Boran 在动画地图上逐小时显示云、雨、雪和风。一眼看清雨雪何时、何地到来。
+Boran 在地图上逐小时显示雨、雪、云和风。一眼看清雨雪何时、何地到来。
 
-◆ 4 天逐小时预报地图
-拖动滑块或点按 ▶ 播放今天、明天及之后两天的预报，观看云层和降水的移动。
+★ 1.2.5 版新功能
+• 预报更准确：现在结合欧洲和美国的天气模式。
+• 土耳其及周边地区 5 天精细（约 7 公里）预报。
+• 更简洁易读的界面，云层轻薄柔和。
+• 打开应用即可立即看到逐小时预报。
 
-◆ 雨和雪颜色不同
-雨显示为蓝色，雪显示为粉色。颜色越深，降水越强。
+◆ 4 天逐小时地图
+用手指拖动时间条，查看今天、明天和之后两天雨、雪和云的移动。
 
-◆ 实时风流
-风向和风力以流动线条显示在地图上。
+◆ 雨和雪用不同颜色
+雨为蓝色，雪为粉色。颜色越深，降水越强。
 
-◆ 每日早晨降水提醒
-每天早上 07:30 推送您所在位置当天的预报：雨雪何时开始、持续多久以及气温范围。一键即可关闭。
+◆ 实时摄像头
+全球 2,300 多个实时摄像头：亲眼看看此刻的天空。
 
-◆ 您的位置与定点预报
-顶部栏显示您所在的位置（国家 · 地区 · 城镇）。点按地图任意位置，即可查看该点逐小时的气温、天气、云量、降水和风。
+◆ 闪电地图
+显示欧洲、非洲和中东最近几分钟的雷击。
+
+◆ 每日早晨提醒
+每天早上 07:30 推送您所在地当天的天气：雨雪何时开始、持续多久以及气温范围。一键即可关闭。
+
+◆ 您所在地的预报
+自动获取位置。逐小时气温、体感温度、风和阵风、湿度、风暴风险、日出日落和月相。
+
+◆ 城市气温和风流
+地图上显示城市气温，流动线条显示风向和风力。
 
 ◆ 卫星与夜间地图
-在卫星影像和夜间灯光地图之间切换。
+在卫星图像和城市灯光夜间地图之间切换；傍晚自动切换到夜间视图。
 
 ◆ 手机和平板，10 种语言
-适用于手机和平板，支持竖屏和横屏。自动使用手机的语言。
+以手机语言打开。无需账号；位置仅在您的手机上使用，不会发送到任何服务器。
 
-◆ 轻巧且注重隐私
-无需注册账号。您的位置只在手机上使用，绝不会发送到任何服务器。
+数据来源：NOAA GFS；© ECMWF 开放数据（CC BY 4.0）；德国气象局 ICON-EU（CC BY 4.0）；闪电 © EUMETSAT；卫星地图 NASA GIBS；边界 Natural Earth；地名 GeoNames（CC BY 4.0）。直播内容归其所有者。上述机构不认可或支持本应用。
 
-数据来源：预报来自 NOAA GFS 数值天气模型；卫星地图来自 NASA GIBS，国界来自 Natural Earth，地名来自 GeoNames（CC BY 4.0）。NOAA 和 NASA 不认可或支持本应用。
+注意：预报自动生成，仅供参考。涉及人身和财产安全时，请以官方气象预警为准。
 
-注意：预报为自动生成，仅供参考。涉及安全的决定请以官方气象预警为准。
-
-本应用免费，含广告。
+本应用免费并含有广告。
 ```
 
 ## hi — Hindi
@@ -172,9 +199,9 @@ Boran मौसम और रडार
 ```
 बारिश, बर्फ़ और हवा का नक्शा
 ```
-**Tanıtım metni** (71/170)
+**Tanıtım metni** (70/170)
 ```
-एनिमेटेड मानचित्र पर 4 दिनों तक घंटे-दर-घंटे बादल, बारिश, बर्फ़ और हवा।
+नक्शे पर घंटे-दर-घंटे बारिश, बर्फ़ और हवा। लाइव कैमरे, बिजली और अलर्ट।
 ```
 **Anahtar kelimeler** (62/100)
 ```
@@ -182,35 +209,44 @@ Boran मौसम और रडार
 ```
 **Açıklama**
 ```
-Boran एनिमेटेड मानचित्र पर घंटे-दर-घंटे बादल, बारिश, बर्फ़ और हवा दिखाता है। एक नज़र में देखें कि बारिश या बर्फ़ कब और कहाँ आएगी।
+Boran नक्शे पर बारिश, बर्फ़, बादल और हवा घंटे-दर-घंटे दिखाता है। एक नज़र में देखें कि बारिश या बर्फ़ कब और कहाँ आ रही है।
 
-◆ 4 दिनों का घंटेवार पूर्वानुमान मानचित्र
-स्लाइडर खिसकाएँ या ▶ दबाएँ और आज, कल और अगले दो दिनों में बादलों और वर्षा की चाल देखें।
+★ संस्करण 1.2.5 में नया
+• अधिक सटीक पूर्वानुमान: अब यूरोपीय और अमेरिकी मौसम मॉडल एक साथ।
+• तुर्की और आसपास के क्षेत्र के लिए 5 दिन का विस्तृत (लगभग 7 किमी) पूर्वानुमान।
+• साफ़, पढ़ने में आसान स्क्रीन और हल्के, शांत बादल।
+• ऐप खोलते ही घंटेवार पूर्वानुमान तुरंत दिखता है।
+
+◆ 4 दिन का घंटेवार नक्शा
+उंगली से समय पट्टी खिसकाएँ और आज, कल और अगले दो दिनों में बारिश, बर्फ़ और बादलों की चाल देखें।
 
 ◆ बारिश और बर्फ़ अलग रंग में
-बारिश नीले और बर्फ़ गुलाबी रंग में दिखती है। रंग जितना गहरा, वर्षा उतनी तेज़।
+बारिश नीली, बर्फ़ गुलाबी। रंग जितना गहरा, वर्षा उतनी तेज़।
 
-◆ लाइव हवा प्रवाह
-हवा की दिशा और ताकत मानचित्र पर बहती रेखाओं के रूप में दिखती है।
+◆ लाइव कैमरे
+दुनिया भर के 2,300 से अधिक लाइव कैमरे: अभी आसमान कैसा है, अपनी आँखों से देखें।
 
-◆ हर सुबह वर्षा सूचना
-हर सुबह 07:30 बजे आपके स्थान का दिन भर का अनुमान: बारिश या बर्फ़ कब शुरू होगी, कितनी देर रहेगी और तापमान कितना होगा। एक टैप में बंद करें।
+◆ बिजली का नक्शा
+यूरोप, अफ़्रीका और मध्य पूर्व में पिछले कुछ मिनटों में गिरी बिजली।
 
-◆ आपका स्थान और बिंदु पूर्वानुमान
-ऊपर की पट्टी में आपका स्थान दिखता है (देश · राज्य · शहर)। मानचित्र पर कहीं भी टैप करें और उस जगह का घंटेवार तापमान, मौसम, बादल, वर्षा और हवा देखें।
+◆ सुबह की सूचना
+हर सुबह 07:30 बजे आपके स्थान का दिन भर का हाल: बारिश या बर्फ़ कब शुरू होगी, कितनी देर रहेगी और तापमान कितना होगा। एक टैप से बंद करें।
 
-◆ उपग्रह और रात्रि मानचित्र
-उपग्रह चित्र और रात की रोशनी वाले मानचित्र के बीच बदलें।
+◆ आपके स्थान का पूर्वानुमान
+स्थान अपने आप मिलता है। घंटेवार तापमान, महसूस होने वाला तापमान, हवा और झोंके, नमी, तूफ़ान का जोखिम, सूर्योदय, सूर्यास्त और चंद्रमा।
+
+◆ शहरों का तापमान और हवा का प्रवाह
+नक्शे पर शहरों का तापमान और हवा की दिशा व ताकत दिखाती बहती रेखाएँ।
+
+◆ उपग्रह और रात का नक्शा
+उपग्रह चित्र और शहर की रोशनी वाले रात के नक्शे के बीच बदलें; शाम को रात का दृश्य अपने आप चालू होता है।
 
 ◆ फ़ोन और टैबलेट, 10 भाषाएँ
-फ़ोन और टैबलेट पर, खड़े और आड़े दोनों तरह काम करता है। आपके फ़ोन की भाषा में खुलता है।
+आपके फ़ोन की भाषा में खुलता है। कोई खाता नहीं चाहिए; आपका स्थान केवल आपके फ़ोन पर उपयोग होता है, किसी सर्वर पर नहीं भेजा जाता।
 
-◆ हल्का और निजता का सम्मान
-कोई खाता नहीं चाहिए। आपका स्थान सिर्फ़ आपके फ़ोन पर इस्तेमाल होता है, किसी सर्वर पर नहीं भेजा जाता।
+डेटा स्रोत: NOAA GFS; © ECMWF ओपन डेटा (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); बिजली © EUMETSAT; उपग्रह नक्शा NASA GIBS; सीमाएँ Natural Earth; स्थान नाम GeoNames (CC BY 4.0)। लाइव प्रसारण उनके मालिकों के हैं। ये संस्थाएँ इस ऐप का समर्थन या अनुमोदन नहीं करतीं।
 
-डेटा स्रोत: पूर्वानुमान NOAA GFS संख्यात्मक मौसम मॉडल से बनते हैं; उपग्रह मानचित्र NASA GIBS से, सीमाएँ Natural Earth से, स्थानों के नाम GeoNames (CC BY 4.0) से। NOAA और NASA इस ऐप का समर्थन या अनुमोदन नहीं करते।
-
-ध्यान दें: पूर्वानुमान स्वचालित रूप से बनते हैं और केवल जानकारी के लिए हैं। सुरक्षा से जुड़े निर्णयों के लिए आधिकारिक मौसम चेतावनियों का पालन करें।
+नोट: पूर्वानुमान स्वचालित रूप से बनते हैं और केवल जानकारी के लिए हैं। सुरक्षा से जुड़े मामलों में आधिकारिक मौसम चेतावनियों का पालन करें।
 
 ऐप मुफ़्त है और इसमें विज्ञापन हैं।
 ```
@@ -225,9 +261,9 @@ Boran: Tiempo y Radar
 ```
 Mapa de lluvia, nieve y viento
 ```
-**Tanıtım metni** (76/170)
+**Tanıtım metni** (71/170)
 ```
-Nubes, lluvia, nieve y viento hora a hora durante 4 días en un mapa animado.
+Lluvia, nieve y viento hora a hora en un mapa. Cámaras, rayos y avisos.
 ```
 **Anahtar kelimeler** (88/100)
 ```
@@ -235,37 +271,46 @@ clima,radar,lluvia,nieve,viento,pronóstico,nubes,precipitación,satélite,tempe
 ```
 **Açıklama**
 ```
-Boran muestra nubes, lluvia, nieve y viento en un mapa animado, hora a hora. Ve de un vistazo cuándo y dónde llegará la lluvia o la nieve.
+Boran muestra la lluvia, la nieve, las nubes y el viento en un mapa, hora a hora. Ve de un vistazo cuándo y dónde llegará la lluvia o la nieve.
 
-◆ MAPA DE PRONÓSTICO POR HORAS A 4 DÍAS
-Mueve el control deslizante o pulsa ▶ para ver hoy, mañana y los dos días siguientes, y observa cómo avanzan las nubes y la precipitación.
+★ NOVEDADES DE LA VERSIÓN 1.2.5
+• Pronósticos más precisos: ahora se combinan los modelos meteorológicos europeo y estadounidense.
+• Pronóstico detallado (unos 7 km) de 5 días para Turquía y su entorno.
+• Pantalla más limpia y legible, con nubes ligeras y tranquilas.
+• El pronóstico por horas aparece al instante al abrir la app.
+
+◆ MAPA POR HORAS DE 4 DÍAS
+Desliza la barra de tiempo con el dedo y mira cómo avanzan la lluvia, la nieve y las nubes hoy, mañana y los dos días siguientes.
 
 ◆ LLUVIA Y NIEVE EN COLORES DISTINTOS
-La lluvia se muestra en azul y la nieve en rosa. Cuanto más oscuro, más intensa.
+La lluvia es azul y la nieve rosa. Cuanto más oscuro el color, más intensa la precipitación.
 
-◆ FLUJO DE VIENTO EN VIVO
-La dirección y la fuerza del viento aparecen como líneas en movimiento.
+◆ CÁMARAS EN DIRECTO
+Más de 2.300 cámaras en directo de todo el mundo: mira con tus propios ojos cómo está el cielo ahora.
 
-◆ AVISO DE PRECIPITACIÓN CADA MAÑANA
-Cada mañana a las 07:30 recibes la previsión del día para tu ubicación: cuándo empieza la lluvia o la nieve, cuánto dura y la temperatura. Se desactiva con un toque.
+◆ MAPA DE RAYOS
+Rayos de los últimos minutos en Europa, África y Oriente Medio.
 
-◆ TU UBICACIÓN Y PRONÓSTICO PUNTUAL
-La barra superior muestra dónde estás (país · región · localidad). Toca cualquier punto del mapa para ver temperatura, estado del cielo, nubes, precipitación y viento hora a hora.
+◆ AVISO CADA MAÑANA
+Cada mañana a las 07:30, el plan del día para tu ubicación: cuándo empieza la lluvia o la nieve, cuánto dura y qué temperatura hará. Se desactiva con un toque.
+
+◆ PRONÓSTICO PARA TU UBICACIÓN
+Tu ubicación se detecta automáticamente. Temperatura por horas, sensación térmica, viento y ráfagas, humedad, riesgo de tormenta, salida y puesta del sol y fase lunar.
+
+◆ TEMPERATURAS DE CIUDADES Y FLUJO DEL VIENTO
+Temperaturas de las ciudades en el mapa y líneas que muestran la dirección y la fuerza del viento.
 
 ◆ MAPA SATELITAL Y NOCTURNO
-Cambia entre imagen satelital y mapa de luces nocturnas.
+Cambia entre imagen satelital y mapa nocturno con las luces de las ciudades; la vista nocturna se activa sola al anochecer.
 
-◆ MÓVIL Y TABLET, 10 IDIOMAS
-Funciona en móviles y tablets, en vertical y horizontal. Se abre en el idioma de tu teléfono.
+◆ TELÉFONO Y TABLET, 10 IDIOMAS
+Se abre en el idioma de tu teléfono. Sin cuenta; tu ubicación solo se usa en tu teléfono y nunca se envía a ningún servidor.
 
-◆ LIGERA Y RESPETUOSA CON TU PRIVACIDAD
-Sin cuentas. Tu ubicación solo se usa en tu teléfono y nunca se envía a ningún servidor.
+Fuentes de datos: NOAA GFS; © ECMWF datos abiertos (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); rayos © EUMETSAT; mapa satelital NASA GIBS; fronteras Natural Earth; nombres de lugares GeoNames (CC BY 4.0). Las transmisiones pertenecen a sus propietarios. Estas organizaciones no respaldan ni aprueban esta app.
 
-Fuentes de datos: los pronósticos se generan con el modelo numérico NOAA GFS; mapa satelital de NASA GIBS, fronteras de Natural Earth y nombres de lugares de GeoNames (CC BY 4.0). La NOAA y la NASA no respaldan ni aprueban esta aplicación.
+Nota: los pronósticos se generan automáticamente y son solo informativos. En situaciones de seguridad, sigue los avisos oficiales de tu servicio meteorológico.
 
-Nota: los pronósticos se generan automáticamente y son solo informativos. Para decisiones de seguridad, sigue los avisos oficiales de tu servicio meteorológico.
-
-La aplicación es gratuita y contiene anuncios.
+La app es gratuita y contiene anuncios.
 ```
 
 ## ar — Arabic
@@ -278,9 +323,9 @@ La aplicación es gratuita y contiene anuncios.
 ```
 خريطة المطر والثلج والرياح
 ```
-**Tanıtım metni** (68/170)
+**Tanıtım metni** (74/170)
 ```
-السحب والمطر والثلج والرياح ساعة بساعة لمدة 4 أيام على خريطة متحركة.
+المطر والثلج والرياح ساعة بساعة على الخريطة. كاميرات مباشرة وبرق وتنبيهات.
 ```
 **Anahtar kelimeler** (61/100)
 ```
@@ -288,35 +333,44 @@ La aplicación es gratuita y contiene anuncios.
 ```
 **Açıklama**
 ```
-يعرض بوران السحب والمطر والثلج والرياح على خريطة متحركة ساعة بساعة. اعرف بنظرة واحدة متى وأين سيأتي المطر أو الثلج.
+يعرض Boran المطر والثلج والسحب والرياح على الخريطة ساعة بساعة. اعرف بنظرة واحدة متى وأين سيأتي المطر أو الثلج.
 
-◆ خريطة توقعات بالساعة لمدة 4 أيام
-حرّك المؤشر أو اضغط ▶ لمشاهدة اليوم والغد واليومين التاليين، وتابع حركة السحب والهطول.
+★ الجديد في الإصدار 1.2.5
+• توقعات أدق: دمج النماذج الجوية الأوروبية والأمريكية معًا.
+• توقعات مفصلة (نحو 7 كم) لمدة 5 أيام لتركيا والمنطقة المحيطة.
+• شاشة أبسط وأسهل قراءة مع سحب خفيفة وهادئة.
+• تظهر التوقعات بالساعة فور فتح التطبيق.
+
+◆ خريطة بالساعة لأربعة أيام
+اسحب شريط الوقت بإصبعك وشاهد حركة المطر والثلج والسحب اليوم وغدًا واليومين التاليين.
 
 ◆ المطر والثلج بلونين مختلفين
-يظهر المطر باللون الأزرق والثلج باللون الوردي. كلما كان اللون أغمق كان الهطول أشد.
+المطر بالأزرق والثلج بالوردي. كلما كان اللون أغمق كان الهطول أشد.
 
-◆ تدفق الرياح المباشر
-يظهر اتجاه الرياح وقوتها على شكل خطوط متحركة على الخريطة.
+◆ كاميرات مباشرة
+أكثر من 2,300 كاميرا مباشرة حول العالم: شاهد السماء الآن بعينيك.
 
-◆ إشعار الهطول كل صباح
-كل صباح الساعة 07:30 تصلك توقعات اليوم لموقعك: متى يبدأ المطر أو الثلج، وكم يستمر، ودرجات الحرارة. يمكن إيقافه بلمسة واحدة.
+◆ خريطة البرق
+صواعق آخر الدقائق في أوروبا وأفريقيا والشرق الأوسط.
 
-◆ موقعك وتوقعات أي نقطة
-يعرض الشريط العلوي مكانك (الدولة · المنطقة · المدينة). اضغط على أي مكان في الخريطة لترى درجة الحرارة والطقس والسحب والهطول والرياح ساعة بساعة.
+◆ إشعار كل صباح
+كل صباح الساعة 07:30 توقعات اليوم لموقعك: متى يبدأ المطر أو الثلج، وكم يستمر، ودرجة الحرارة. يمكن إيقافه بلمسة واحدة.
+
+◆ توقعات موقعك
+يُحدَّد موقعك تلقائيًا. درجة الحرارة بالساعة، والإحساس الحراري، والرياح والهبات، والرطوبة، وخطر العواصف، والشروق والغروب وطور القمر.
+
+◆ درجات حرارة المدن وتدفق الرياح
+درجات حرارة المدن على الخريطة وخطوط متحركة تبيّن اتجاه الرياح وقوتها.
 
 ◆ خريطة الأقمار الصناعية والخريطة الليلية
-بدّل بين صور الأقمار الصناعية وخريطة أضواء الليل.
+بدّل بين صور الأقمار الصناعية وخريطة ليلية بأضواء المدن؛ يتفعّل العرض الليلي تلقائيًا في المساء.
 
-◆ للهاتف والجهاز اللوحي، 10 لغات
-يعمل على الهواتف والأجهزة اللوحية عموديًا وأفقيًا، ويفتح بلغة هاتفك.
+◆ الهاتف والجهاز اللوحي، 10 لغات
+يفتح بلغة هاتفك. لا حاجة إلى حساب؛ يُستخدم موقعك على هاتفك فقط ولا يُرسل إلى أي خادم.
 
-◆ خفيف ويحترم خصوصيتك
-لا حاجة إلى حساب. يُستخدم موقعك على هاتفك فقط ولا يُرسل إلى أي خادم.
+مصادر البيانات: NOAA GFS؛ © ECMWF بيانات مفتوحة (CC BY 4.0)؛ Deutscher Wetterdienst ICON-EU (CC BY 4.0)؛ البرق © EUMETSAT؛ خريطة الأقمار الصناعية NASA GIBS؛ الحدود Natural Earth؛ أسماء الأماكن GeoNames (CC BY 4.0). البث المباشر ملك لأصحابه. هذه الجهات لا تدعم التطبيق ولا تقرّه.
 
-مصادر البيانات: التوقعات مستمدة من نموذج الطقس العددي NOAA GFS؛ خريطة الأقمار الصناعية من NASA GIBS، وحدود الدول من Natural Earth، وأسماء الأماكن من GeoNames (CC BY 4.0). لا تؤيد NOAA وNASA هذا التطبيق ولا تعتمدانه.
-
-ملاحظة: التوقعات تُنشأ تلقائيًا وهي للعلم فقط. في القرارات المتعلقة بالسلامة اتّبع التحذيرات الرسمية لهيئة الأرصاد في بلدك.
+ملاحظة: تُنشأ التوقعات تلقائيًا وهي للمعلومات فقط. في الأمور المتعلقة بالسلامة اتبع التحذيرات الرسمية للأرصاد الجوية.
 
 التطبيق مجاني ويحتوي على إعلانات.
 ```
@@ -331,9 +385,9 @@ Boran Météo et Radar
 ```
 Carte pluie, neige et vent
 ```
-**Tanıtım metni** (71/170)
+**Tanıtım metni** (78/170)
 ```
-Nuages, pluie, neige et vent heure par heure sur 4 jours, carte animée.
+Pluie, neige et vent heure par heure sur une carte. Caméras, éclairs, alertes.
 ```
 **Anahtar kelimeler** (89/100)
 ```
@@ -341,37 +395,46 @@ météo,radar,pluie,neige,vent,prévisions,nuages,précipitations,satellite,temp
 ```
 **Açıklama**
 ```
-Boran affiche les nuages, la pluie, la neige et le vent sur une carte animée, heure par heure. Voyez d'un coup d'œil quand et où arrive la pluie ou la neige.
+Boran affiche la pluie, la neige, les nuages et le vent sur une carte, heure par heure. Voyez d'un coup d'œil quand et où la pluie ou la neige arrive.
 
-◆ CARTE DE PRÉVISIONS HORAIRES SUR 4 JOURS
-Déplacez le curseur ou appuyez sur ▶ pour aujourd'hui, demain et les deux jours suivants, et suivez les nuages et les précipitations.
+★ NOUVEAUTÉS DE LA VERSION 1.2.5
+• Prévisions plus précises : les modèles météo européen et américain sont désormais combinés.
+• Prévisions détaillées (environ 7 km) sur 5 jours pour la Turquie et sa région.
+• Écran plus épuré et lisible, nuages légers et calmes.
+• Les prévisions horaires s'affichent dès l'ouverture.
 
-◆ PLUIE ET NEIGE DE COULEURS DIFFÉRENTES
-La pluie est en bleu, la neige en rose. Plus la couleur est foncée, plus c'est intense.
+◆ CARTE HORAIRE SUR 4 JOURS
+Faites glisser la barre du temps et regardez la pluie, la neige et les nuages avancer aujourd'hui, demain et les deux jours suivants.
 
-◆ FLUX DE VENT EN DIRECT
-La direction et la force du vent apparaissent sous forme de lignes en mouvement.
+◆ PLUIE ET NEIGE EN COULEURS DIFFÉRENTES
+La pluie est bleue, la neige rose. Plus la couleur est foncée, plus les précipitations sont fortes.
 
-◆ NOTIFICATION DE PRÉCIPITATIONS CHAQUE MATIN
-Chaque matin à 07:30, la prévision du jour pour votre position : début de la pluie ou de la neige, durée et températures. Désactivable d'un geste.
+◆ CAMÉRAS EN DIRECT
+Plus de 2 300 caméras en direct dans le monde : voyez le ciel en ce moment, de vos propres yeux.
 
-◆ VOTRE POSITION ET PRÉVISION EN UN POINT
-La barre du haut indique où vous êtes (pays · région · ville). Touchez n'importe quel point de la carte pour voir température, temps, nuages, précipitations et vent heure par heure.
+◆ CARTE DES ÉCLAIRS
+Les éclairs des dernières minutes en Europe, en Afrique et au Moyen-Orient.
+
+◆ NOTIFICATION CHAQUE MATIN
+Chaque matin à 07:30, le programme de la journée pour votre position : quand la pluie ou la neige commence, combien de temps elle dure et la température. Désactivable d'un geste.
+
+◆ PRÉVISIONS POUR VOTRE POSITION
+Votre position est trouvée automatiquement. Température heure par heure, ressenti, vent et rafales, humidité, risque d'orage, lever et coucher du soleil, phase de la lune.
+
+◆ TEMPÉRATURES DES VILLES ET FLUX DU VENT
+Températures des villes sur la carte et lignes animées montrant la direction et la force du vent.
 
 ◆ CARTE SATELLITE ET DE NUIT
-Passez de l'image satellite à la carte des lumières nocturnes.
+Passez de l'image satellite à la carte de nuit avec les lumières des villes ; la vue de nuit s'active seule le soir.
 
 ◆ TÉLÉPHONE ET TABLETTE, 10 LANGUES
-Fonctionne sur téléphone et tablette, en portrait et en paysage. S'ouvre dans la langue de votre téléphone.
+S'ouvre dans la langue de votre téléphone. Aucun compte ; votre position n'est utilisée que sur votre téléphone et n'est jamais envoyée à un serveur.
 
-◆ LÉGÈRE ET RESPECTUEUSE DE LA VIE PRIVÉE
-Aucun compte. Votre position n'est utilisée que sur votre téléphone et n'est jamais envoyée à un serveur.
+Sources des données : NOAA GFS ; © ECMWF données ouvertes (CC BY 4.0) ; Deutscher Wetterdienst ICON-EU (CC BY 4.0) ; éclairs © EUMETSAT ; carte satellite NASA GIBS ; frontières Natural Earth ; noms de lieux GeoNames (CC BY 4.0). Les flux en direct appartiennent à leurs propriétaires. Ces organismes ne soutiennent ni n'approuvent cette application.
 
-Sources : prévisions issues du modèle numérique NOAA GFS ; carte satellite de NASA GIBS, frontières de Natural Earth, noms de lieux de GeoNames (CC BY 4.0). La NOAA et la NASA ne soutiennent ni n'approuvent cette application.
+Remarque : les prévisions sont générées automatiquement et sont fournies à titre indicatif. Pour toute question de sécurité, suivez les alertes officielles de votre service météo.
 
-Remarque : les prévisions sont générées automatiquement et fournies à titre indicatif. Pour toute décision de sécurité, suivez les alertes officielles de votre service météo.
-
-L'application est gratuite et contient des annonces.
+L'application est gratuite et contient des publicités.
 ```
 
 ## bn — Bangla (listede yoksa atla)
@@ -384,9 +447,9 @@ Boran আবহাওয়া ও রাডার
 ```
 বৃষ্টি ও তুষারের মানচিত্র
 ```
-**Tanıtım metni** (75/170)
+**Tanıtım metni** (73/170)
 ```
-অ্যানিমেটেড মানচিত্রে ৪ দিন ধরে ঘণ্টায় ঘণ্টায় মেঘ, বৃষ্টি, তুষার ও বাতাস।
+মানচিত্রে ঘণ্টায় ঘণ্টায় বৃষ্টি, তুষার ও বাতাস। লাইভ ক্যামেরা ও বজ্রপাত।
 ```
 **Anahtar kelimeler** (57/100)
 ```
@@ -394,35 +457,44 @@ Boran আবহাওয়া ও রাডার
 ```
 **Açıklama**
 ```
-Boran অ্যানিমেটেড মানচিত্রে ঘণ্টায় ঘণ্টায় মেঘ, বৃষ্টি, তুষার ও বাতাস দেখায়। এক নজরে দেখুন বৃষ্টি বা তুষার কখন, কোথায় আসছে।
+Boran মানচিত্রে বৃষ্টি, তুষার, মেঘ ও বাতাস ঘণ্টায় ঘণ্টায় দেখায়। এক নজরে দেখুন বৃষ্টি বা তুষার কখন, কোথায় আসছে।
 
-◆ ৪ দিনের ঘণ্টাভিত্তিক পূর্বাভাস মানচিত্র
-স্লাইডার সরান বা ▶ চাপুন—আজ, আগামীকাল ও পরের দুই দিনে মেঘ ও বৃষ্টিপাতের গতিপথ দেখুন।
+★ সংস্করণ 1.2.5-এ নতুন
+• আরও নির্ভুল পূর্বাভাস: এখন ইউরোপীয় ও মার্কিন আবহাওয়া মডেল একসাথে।
+• তুরস্ক ও আশপাশের অঞ্চলের জন্য ৫ দিনের বিস্তারিত (প্রায় ৭ কিমি) পূর্বাভাস।
+• আরও পরিচ্ছন্ন, সহজপাঠ্য পর্দা এবং হালকা, শান্ত মেঘ।
+• অ্যাপ খোলার সাথে সাথে ঘণ্টাভিত্তিক পূর্বাভাস দেখা যায়।
+
+◆ ৪ দিনের ঘণ্টাভিত্তিক মানচিত্র
+আঙুল দিয়ে সময়ের দণ্ড সরান এবং আজ, কাল ও পরের দুই দিনে বৃষ্টি, তুষার ও মেঘের চলাচল দেখুন।
 
 ◆ বৃষ্টি ও তুষার আলাদা রঙে
-বৃষ্টি নীল আর তুষার গোলাপি রঙে দেখায়। রং যত গাঢ়, বৃষ্টিপাত তত বেশি।
+বৃষ্টি নীল, তুষার গোলাপি। রং যত গাঢ়, বৃষ্টিপাত তত বেশি।
 
-◆ সরাসরি বাতাসের প্রবাহ
-বাতাসের দিক ও শক্তি মানচিত্রে চলমান রেখা হিসেবে দেখা যায়।
+◆ লাইভ ক্যামেরা
+বিশ্বজুড়ে ২,৩০০-র বেশি লাইভ ক্যামেরা: এই মুহূর্তে আকাশ কেমন, নিজের চোখে দেখুন।
 
-◆ প্রতিদিন সকালে বৃষ্টিপাতের বিজ্ঞপ্তি
-প্রতিদিন সকাল 07:30-এ আপনার এলাকার দিনের পূর্বাভাস: বৃষ্টি বা তুষার কখন শুরু, কতক্ষণ থাকবে, তাপমাত্রা কত। এক ট্যাপেই বন্ধ করা যায়।
+◆ বজ্রপাতের মানচিত্র
+ইউরোপ, আফ্রিকা ও মধ্যপ্রাচ্যে গত কয়েক মিনিটের বজ্রপাত।
 
-◆ আপনার অবস্থান ও নির্দিষ্ট স্থানের পূর্বাভাস
-উপরের বারে আপনার অবস্থান দেখায় (দেশ · অঞ্চল · শহর)। মানচিত্রের যেকোনো জায়গায় ট্যাপ করে সেখানকার ঘণ্টাভিত্তিক তাপমাত্রা, আবহাওয়া, মেঘ, বৃষ্টিপাত ও বাতাস দেখুন।
+◆ প্রতিদিন সকালে বিজ্ঞপ্তি
+প্রতিদিন সকাল ০৭:৩০-এ আপনার অবস্থানের দিনের পূর্বাভাস: বৃষ্টি বা তুষার কখন শুরু, কতক্ষণ চলবে এবং তাপমাত্রা কত। এক ট্যাপে বন্ধ করা যায়।
 
-◆ স্যাটেলাইট ও রাতের মানচিত্র
-স্যাটেলাইট চিত্র ও রাতের আলোর মানচিত্রের মধ্যে বদল করুন।
+◆ আপনার অবস্থানের পূর্বাভাস
+অবস্থান স্বয়ংক্রিয়ভাবে পাওয়া যায়। ঘণ্টাভিত্তিক তাপমাত্রা, অনুভূত তাপমাত্রা, বাতাস ও দমকা হাওয়া, আর্দ্রতা, ঝড়ের ঝুঁকি, সূর্যোদয়, সূর্যাস্ত ও চাঁদের অবস্থা।
+
+◆ শহরের তাপমাত্রা ও বাতাসের প্রবাহ
+মানচিত্রে শহরের তাপমাত্রা এবং বাতাসের দিক ও শক্তি দেখানো প্রবাহিত রেখা।
+
+◆ উপগ্রহ ও রাতের মানচিত্র
+উপগ্রহ চিত্র ও শহরের আলোসহ রাতের মানচিত্রের মধ্যে বদল করুন; সন্ধ্যায় রাতের দৃশ্য নিজে থেকেই চালু হয়।
 
 ◆ ফোন ও ট্যাবলেট, ১০টি ভাষা
-ফোন ও ট্যাবলেটে, খাড়া ও আড়াআড়ি দুইভাবেই চলে। আপনার ফোনের ভাষায় খোলে।
+আপনার ফোনের ভাষায় খোলে। কোনো অ্যাকাউন্ট লাগে না; আপনার অবস্থান শুধু ফোনেই ব্যবহৃত হয়, কোনো সার্ভারে পাঠানো হয় না।
 
-◆ হালকা ও গোপনীয়তার প্রতি শ্রদ্ধাশীল
-কোনো অ্যাকাউন্ট লাগে না। আপনার অবস্থান শুধু আপনার ফোনেই ব্যবহৃত হয়, কোনো সার্ভারে পাঠানো হয় না।
+ডেটার উৎস: NOAA GFS; © ECMWF ওপেন ডেটা (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); বজ্রপাত © EUMETSAT; উপগ্রহ মানচিত্র NASA GIBS; সীমানা Natural Earth; স্থানের নাম GeoNames (CC BY 4.0)। লাইভ সম্প্রচার তাদের মালিকদের। এই প্রতিষ্ঠানগুলো অ্যাপটিকে সমর্থন বা অনুমোদন করে না।
 
-ডেটার উৎস: পূর্বাভাস NOAA GFS সংখ্যাভিত্তিক আবহাওয়া মডেল থেকে তৈরি; স্যাটেলাইট মানচিত্র NASA GIBS থেকে, সীমানা Natural Earth থেকে, স্থানের নাম GeoNames (CC BY 4.0) থেকে। NOAA ও NASA এই অ্যাপকে সমর্থন বা অনুমোদন করে না।
-
-দ্রষ্টব্য: পূর্বাভাস স্বয়ংক্রিয়ভাবে তৈরি এবং শুধু তথ্যের জন্য। নিরাপত্তা সংক্রান্ত সিদ্ধান্তে সরকারি আবহাওয়া সতর্কতা অনুসরণ করুন।
+দ্রষ্টব্য: পূর্বাভাস স্বয়ংক্রিয়ভাবে তৈরি এবং শুধু তথ্যের জন্য। নিরাপত্তা-সংক্রান্ত বিষয়ে সরকারি আবহাওয়া সতর্কতা অনুসরণ করুন।
 
 অ্যাপটি বিনামূল্যে এবং এতে বিজ্ঞাপন আছে।
 ```
@@ -437,9 +509,9 @@ Boran Clima e Radar
 ```
 Mapa de chuva, neve e vento
 ```
-**Tanıtım metni** (68/170)
+**Tanıtım metni** (74/170)
 ```
-Nuvens, chuva, neve e vento hora a hora por 4 dias num mapa animado.
+Chuva, neve e vento hora a hora no mapa. Câmeras ao vivo, raios e alertas.
 ```
 **Anahtar kelimeler** (83/100)
 ```
@@ -447,35 +519,44 @@ tempo,radar,chuva,neve,vento,previsão,nuvens,precipitação,satélite,temperatu
 ```
 **Açıklama**
 ```
-O Boran mostra nuvens, chuva, neve e vento num mapa animado, hora a hora. Veja num relance quando e onde vai chover ou nevar.
+O Boran mostra chuva, neve, nuvens e vento no mapa, hora a hora. Veja num relance quando e onde a chuva ou a neve vai chegar.
 
-◆ MAPA DE PREVISÃO POR HORA PARA 4 DIAS
-Arraste o controle ou toque em ▶ para ver hoje, amanhã e os dois dias seguintes e acompanhe o movimento das nuvens e da chuva.
+★ NOVIDADES DA VERSÃO 1.2.5
+• Previsões mais precisas: os modelos meteorológicos europeu e americano agora são combinados.
+• Previsão detalhada (cerca de 7 km) de 5 dias para a Turquia e região.
+• Tela mais limpa e fácil de ler, com nuvens leves e tranquilas.
+• A previsão por hora aparece na hora ao abrir o app.
+
+◆ MAPA POR HORA DE 4 DIAS
+Arraste a barra de tempo com o dedo e veja a chuva, a neve e as nuvens avançarem hoje, amanhã e nos dois dias seguintes.
 
 ◆ CHUVA E NEVE EM CORES DIFERENTES
-A chuva aparece em azul e a neve em rosa. Quanto mais escura a cor, mais forte a precipitação.
+A chuva é azul e a neve é rosa. Quanto mais escura a cor, mais forte a precipitação.
 
-◆ FLUXO DE VENTO AO VIVO
-A direção e a força do vento aparecem como linhas em movimento no mapa.
+◆ CÂMERAS AO VIVO
+Mais de 2.300 câmeras ao vivo pelo mundo: veja como está o céu agora com seus próprios olhos.
 
-◆ NOTIFICAÇÃO DE CHUVA TODA MANHÃ
-Toda manhã às 07:30 você recebe a previsão do dia para sua localização: quando a chuva ou a neve começa, quanto tempo dura e a temperatura. Desative com um toque.
+◆ MAPA DE RAIOS
+Raios dos últimos minutos na Europa, na África e no Oriente Médio.
 
-◆ SUA LOCALIZAÇÃO E PREVISÃO EM QUALQUER PONTO
-A barra superior mostra onde você está (país · estado · cidade). Toque em qualquer lugar do mapa para ver temperatura, condição do tempo, nuvens, chuva e vento hora a hora.
+◆ NOTIFICAÇÃO TODA MANHÃ
+Toda manhã às 07:30, a previsão do dia para sua localização: quando a chuva ou a neve começa, quanto tempo dura e a temperatura. Desative com um toque.
+
+◆ PREVISÃO PARA ONDE VOCÊ ESTÁ
+Sua localização é encontrada automaticamente. Temperatura por hora, sensação térmica, vento e rajadas, umidade, risco de tempestade, nascer e pôr do sol e fase da lua.
+
+◆ TEMPERATURA DAS CIDADES E FLUXO DO VENTO
+Temperaturas das cidades no mapa e linhas animadas que mostram a direção e a força do vento.
 
 ◆ MAPA DE SATÉLITE E NOTURNO
-Alterne entre imagem de satélite e mapa das luzes noturnas.
+Alterne entre imagem de satélite e mapa noturno com as luzes das cidades; a visão noturna liga sozinha à noite.
 
 ◆ CELULAR E TABLET, 10 IDIOMAS
-Funciona em celulares e tablets, na vertical e na horizontal. Abre no idioma do seu telefone.
+Abre no idioma do seu celular. Sem conta; sua localização é usada só no seu celular e nunca é enviada a nenhum servidor.
 
-◆ LEVE E RESPEITA SUA PRIVACIDADE
-Sem conta. Sua localização é usada só no seu telefone e nunca é enviada a um servidor.
+Fontes de dados: NOAA GFS; © ECMWF dados abertos (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); raios © EUMETSAT; mapa de satélite NASA GIBS; fronteiras Natural Earth; nomes de lugares GeoNames (CC BY 4.0). As transmissões pertencem aos seus donos. Essas instituições não endossam nem aprovam este app.
 
-Fontes de dados: previsões geradas pelo modelo numérico NOAA GFS; mapa de satélite da NASA GIBS, fronteiras da Natural Earth e nomes de lugares do GeoNames (CC BY 4.0). A NOAA e a NASA não endossam nem aprovam este app.
-
-Observação: as previsões são geradas automaticamente e são apenas informativas. Para decisões de segurança, siga os alertas oficiais do serviço meteorológico do seu país.
+Observação: as previsões são geradas automaticamente e servem apenas para informação. Em questões de segurança, siga os alertas oficiais do serviço meteorológico.
 
 O app é gratuito e contém anúncios.
 ```
@@ -490,9 +571,9 @@ O app é gratuito e contém anúncios.
 ```
 Карта дождя, снега и ветра
 ```
-**Tanıtım metni** (69/170)
+**Tanıtım metni** (72/170)
 ```
-Облака, дождь, снег и ветер по часам на 4 дня на анимированной карте.
+Дождь, снег и ветер по часам на карте. Веб-камеры, молнии и уведомления.
 ```
 **Anahtar kelimeler** (77/100)
 ```
@@ -500,33 +581,42 @@ O app é gratuito e contém anúncios.
 ```
 **Açıklama**
 ```
-Боран показывает облака, дождь, снег и ветер на анимированной карте по часам. С одного взгляда видно, когда и где пойдёт дождь или снег.
+Boran показывает дождь, снег, облака и ветер на карте по часам. С одного взгляда видно, когда и где пойдёт дождь или снег.
 
-◆ КАРТА ПОЧАСОВОГО ПРОГНОЗА НА 4 ДНЯ
-Двигайте ползунок или нажмите ▶, чтобы увидеть сегодня, завтра и следующие два дня, и следите за движением облаков и осадков.
+★ НОВОЕ В ВЕРСИИ 1.2.5
+• Более точный прогноз: теперь объединены европейская и американская погодные модели.
+• Детальный (около 7 км) прогноз на 5 дней для Турции и соседних регионов.
+• Более чистый и понятный экран, лёгкие спокойные облака.
+• Почасовой прогноз появляется сразу при открытии.
+
+◆ ПОЧАСОВАЯ КАРТА НА 4 ДНЯ
+Передвигайте шкалу времени пальцем и смотрите, как движутся дождь, снег и облака сегодня, завтра и в следующие два дня.
 
 ◆ ДОЖДЬ И СНЕГ РАЗНЫМИ ЦВЕТАМИ
-Дождь показан синим, снег — розовым. Чем темнее цвет, тем сильнее осадки.
+Дождь — синий, снег — розовый. Чем темнее цвет, тем сильнее осадки.
 
-◆ ЖИВОЙ ПОТОК ВЕТРА
-Направление и сила ветра видны как движущиеся линии на карте.
+◆ ВЕБ-КАМЕРЫ
+Более 2 300 веб-камер по всему миру: посмотрите, какое небо прямо сейчас.
 
-◆ УТРЕННЕЕ УВЕДОМЛЕНИЕ ОБ ОСАДКАХ
+◆ КАРТА МОЛНИЙ
+Удары молний за последние минуты в Европе, Африке и на Ближнем Востоке.
+
+◆ УТРЕННЕЕ УВЕДОМЛЕНИЕ
 Каждое утро в 07:30 — прогноз на день для вашего места: когда начнётся дождь или снег, сколько продлится и какая будет температура. Отключается одним касанием.
 
-◆ ВАШЕ МЕСТО И ПРОГНОЗ В ЛЮБОЙ ТОЧКЕ
-В верхней строке видно, где вы находитесь (страна · регион · город). Нажмите на любое место карты, чтобы увидеть почасовую температуру, погоду, облачность, осадки и ветер.
+◆ ПРОГНОЗ ДЛЯ ВАШЕГО МЕСТА
+Местоположение определяется автоматически. Почасовая температура, ощущаемая температура, ветер и порывы, влажность, риск грозы, восход, закат и фаза луны.
+
+◆ ТЕМПЕРАТУРА ГОРОДОВ И ПОТОКИ ВЕТРА
+Температура городов на карте и движущиеся линии, показывающие направление и силу ветра.
 
 ◆ СПУТНИКОВАЯ И НОЧНАЯ КАРТА
-Переключайтесь между спутниковым снимком и картой ночных огней.
+Переключайтесь между спутниковым снимком и ночной картой с огнями городов; вечером ночной вид включается сам.
 
 ◆ ТЕЛЕФОН И ПЛАНШЕТ, 10 ЯЗЫКОВ
-Работает на телефонах и планшетах, вертикально и горизонтально. Открывается на языке вашего телефона.
+Открывается на языке вашего телефона. Аккаунт не нужен; местоположение используется только на телефоне и никуда не отправляется.
 
-◆ ЛЁГКОЕ И УВАЖАЕТ КОНФИДЕНЦИАЛЬНОСТЬ
-Аккаунт не нужен. Ваше местоположение используется только на телефоне и никуда не отправляется.
-
-Источники данных: прогнозы строятся по численной модели NOAA GFS; спутниковая карта — NASA GIBS, границы — Natural Earth, названия мест — GeoNames (CC BY 4.0). NOAA и NASA не поддерживают и не одобряют это приложение.
+Источники данных: NOAA GFS; © ECMWF открытые данные (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); молнии © EUMETSAT; спутниковая карта NASA GIBS; границы Natural Earth; названия мест GeoNames (CC BY 4.0). Трансляции принадлежат их владельцам. Эти организации не поддерживают и не одобряют приложение.
 
 Примечание: прогнозы создаются автоматически и носят информационный характер. В вопросах безопасности руководствуйтесь официальными предупреждениями метеослужбы.
 

@@ -1,35 +1,44 @@
 Boran Clima e Radar
 
-Nuvens, chuva, neve e vento hora a hora por 4 dias num mapa animado.
+Chuva, neve e vento hora a hora no mapa. Câmeras ao vivo, raios e alertas.
 
-O Boran mostra nuvens, chuva, neve e vento num mapa animado, hora a hora. Veja num relance quando e onde vai chover ou nevar.
+O Boran mostra chuva, neve, nuvens e vento no mapa, hora a hora. Veja num relance quando e onde a chuva ou a neve vai chegar.
 
-◆ MAPA DE PREVISÃO POR HORA PARA 4 DIAS
-Arraste o controle ou toque em ▶ para ver hoje, amanhã e os dois dias seguintes e acompanhe o movimento das nuvens e da chuva.
+★ NOVIDADES DA VERSÃO 1.2.5
+• Previsões mais precisas: os modelos meteorológicos europeu e americano agora são combinados.
+• Previsão detalhada (cerca de 7 km) de 5 dias para a Turquia e região.
+• Tela mais limpa e fácil de ler, com nuvens leves e tranquilas.
+• A previsão por hora aparece na hora ao abrir o app.
+
+◆ MAPA POR HORA DE 4 DIAS
+Arraste a barra de tempo com o dedo e veja a chuva, a neve e as nuvens avançarem hoje, amanhã e nos dois dias seguintes.
 
 ◆ CHUVA E NEVE EM CORES DIFERENTES
-A chuva aparece em azul e a neve em rosa. Quanto mais escura a cor, mais forte a precipitação.
+A chuva é azul e a neve é rosa. Quanto mais escura a cor, mais forte a precipitação.
 
-◆ FLUXO DE VENTO AO VIVO
-A direção e a força do vento aparecem como linhas em movimento no mapa.
+◆ CÂMERAS AO VIVO
+Mais de 2.300 câmeras ao vivo pelo mundo: veja como está o céu agora com seus próprios olhos.
 
-◆ NOTIFICAÇÃO DE CHUVA TODA MANHÃ
-Toda manhã às 07:30 você recebe a previsão do dia para sua localização: quando a chuva ou a neve começa, quanto tempo dura e a temperatura. Desative com um toque.
+◆ MAPA DE RAIOS
+Raios dos últimos minutos na Europa, na África e no Oriente Médio.
 
-◆ SUA LOCALIZAÇÃO E PREVISÃO EM QUALQUER PONTO
-A barra superior mostra onde você está (país · estado · cidade). Toque em qualquer lugar do mapa para ver temperatura, condição do tempo, nuvens, chuva e vento hora a hora.
+◆ NOTIFICAÇÃO TODA MANHÃ
+Toda manhã às 07:30, a previsão do dia para sua localização: quando a chuva ou a neve começa, quanto tempo dura e a temperatura. Desative com um toque.
+
+◆ PREVISÃO PARA ONDE VOCÊ ESTÁ
+Sua localização é encontrada automaticamente. Temperatura por hora, sensação térmica, vento e rajadas, umidade, risco de tempestade, nascer e pôr do sol e fase da lua.
+
+◆ TEMPERATURA DAS CIDADES E FLUXO DO VENTO
+Temperaturas das cidades no mapa e linhas animadas que mostram a direção e a força do vento.
 
 ◆ MAPA DE SATÉLITE E NOTURNO
-Alterne entre imagem de satélite e mapa das luzes noturnas.
+Alterne entre imagem de satélite e mapa noturno com as luzes das cidades; a visão noturna liga sozinha à noite.
 
 ◆ CELULAR E TABLET, 10 IDIOMAS
-Funciona em celulares e tablets, na vertical e na horizontal. Abre no idioma do seu telefone.
+Abre no idioma do seu celular. Sem conta; sua localização é usada só no seu celular e nunca é enviada a nenhum servidor.
 
-◆ LEVE E RESPEITA SUA PRIVACIDADE
-Sem conta. Sua localização é usada só no seu telefone e nunca é enviada a um servidor.
+Fontes de dados: NOAA GFS; © ECMWF dados abertos (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); raios © EUMETSAT; mapa de satélite NASA GIBS; fronteiras Natural Earth; nomes de lugares GeoNames (CC BY 4.0). As transmissões pertencem aos seus donos. Essas instituições não endossam nem aprovam este app.
 
-Fontes de dados: previsões geradas pelo modelo numérico NOAA GFS; mapa de satélite da NASA GIBS, fronteiras da Natural Earth e nomes de lugares do GeoNames (CC BY 4.0). A NOAA e a NASA não endossam nem aprovam este app.
-
-Observação: as previsões são geradas automaticamente e são apenas informativas. Para decisões de segurança, siga os alertas oficiais do serviço meteorológico do seu país.
+Observação: as previsões são geradas automaticamente e servem apenas para informação. Em questões de segurança, siga os alertas oficiais do serviço meteorológico.
 
 O app é gratuito e contém anúncios.

@@ -1,34 +1,43 @@
 Boran Hava Durumu ve Radar
 
-Bulut, yağmur, kar ve rüzgar 4 gün boyunca saat saat, animasyonlu haritada.
+Yağmur, kar ve rüzgar saat saat haritada. Canlı kamera, şimşek ve bildirim.
 
-Boran; bulutları, yağmuru, karı ve rüzgarı harita üzerinde saat saat, animasyonlu olarak gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
+Boran; yağmuru, karı, bulutları ve rüzgarı harita üzerinde saat saat gösterir. Yağışın ne zaman, nereye geleceğini tek bakışta görün.
 
-◆ 4 GÜNLÜK SAATLİK TAHMİN HARİTASI
-Bugün, yarın ve sonraki iki gün için kaydırıcıyı hareket ettirin ya da ▶ ile oynatın; bulutların ve yağış alanlarının nasıl ilerlediğini izleyin.
+★ YENİ – SÜRÜM 1.2.5
+• Daha isabetli tahmin: Avrupa ve ABD hava modelleri birlikte kullanılıyor.
+• Türkiye ve çevresi için 5 gün boyunca ayrıntılı (yaklaşık 7 km) tahmin.
+• Daha sade, okunur ekran; ince ve sakin bulut görünümü.
+• Saatlik tahmin açılışta anında görünür.
+
+◆ SAAT SAAT 4 GÜNLÜK HARİTA
+Zaman çubuğunu parmağınızla kaydırın; bugün, yarın ve sonraki iki gün boyunca yağmurun, karın ve bulutların nasıl ilerlediğini görün.
 
 ◆ YAĞMUR VE KAR AYRI RENKTE
 Yağmur maviyle, kar pembeyle gösterilir. Renk koyulaştıkça yağış şiddetlenir.
 
-◆ CANLI RÜZGAR AKIŞI
-Rüzgarın yönü ve gücü haritada akan çizgilerle görünür.
+◆ CANLI KAMERALAR
+Dünyanın dört bir yanından 2.300'den fazla canlı kamera: gökyüzünün şu an nasıl olduğunu kendi gözünüzle görün.
 
-◆ HER SABAH YAĞIŞ BİLDİRİMİ
-Her sabah 07:30'da bulunduğunuz yer için günün planı gelir: kar ya da yağmur ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Tek dokunuşla kapatılabilir.
+◆ ŞİMŞEK HARİTASI
+Avrupa, Afrika ve Orta Doğu'da son dakikalarda çakan yıldırımlar haritada.
 
-◆ BULUNDUĞUNUZ YER VE NOKTA TAHMİNİ
-Üst çubukta bulunduğunuz yer yazar (ör. Türkiye · Tokat · Erbaa). Haritada herhangi bir yere dokunun: o nokta için saatlik sıcaklık, hava durumu, bulut, yağış ve rüzgar bilgisi gelir.
+◆ HER SABAH BİLDİRİM
+Her sabah 07:30'da bulunduğunuz yer için günün planı: yağmur ya da kar ne zaman başlıyor, ne kadar sürüyor, sıcaklık kaç derece. Tek dokunuşla kapatılabilir.
+
+◆ BULUNDUĞUNUZ YERİN TAHMİNİ
+Konumunuz otomatik bulunur. Saatlik sıcaklık, hissedilen sıcaklık, rüzgar ve hamle, nem, fırtına riski, gün doğumu, gün batımı ve ay evresi.
+
+◆ ŞEHİR SICAKLIKLARI VE RÜZGAR AKIŞI
+Haritada şehirlerin sıcaklığı ve rüzgarın yönünü, gücünü gösteren akan çizgiler.
 
 ◆ UYDU VE GECE HARİTASI
-Uydu görüntüsü ile gece ışıkları haritası arasında geçiş yapın.
+Uydu görüntüsü ile şehir ışıklı gece haritası arasında geçiş yapın; akşam olunca gece görünümü kendiliğinden açılır.
 
 ◆ TELEFON VE TABLET, 10 DİL
-Telefonda ve tablette, dikey ve yatay kullanıma uygun. Telefonunuzun dilinde açılır.
+Telefonunuzun dilinde açılır. Hesap gerekmez; konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
 
-◆ HAFİF VE GİZLİLİĞE SAYGILI
-Hesap gerekmez. Konumunuz yalnızca telefonunuzda kullanılır, hiçbir sunucuya gönderilmez.
-
-Veri kaynakları: Tahminler NOAA GFS sayısal hava modelinden üretilir; uydu haritası NASA GIBS'ten, ülke sınırları Natural Earth'ten, yer adları GeoNames'ten (CC BY 4.0) gelir. NOAA ve NASA bu uygulamayı desteklemez veya onaylamaz.
+Veri kaynakları: NOAA GFS; © ECMWF açık veri (CC BY 4.0); Deutscher Wetterdienst ICON-EU (CC BY 4.0); şimşek © EUMETSAT; uydu haritası NASA GIBS; sınırlar Natural Earth; yer adları GeoNames (CC BY 4.0). Canlı yayınlar sahiplerine aittir. Bu kurumlar uygulamayı desteklemez veya onaylamaz.
 
 Not: Tahminler otomatik üretilir ve bilgilendirme amaçlıdır. Can ve mal güvenliğini ilgilendiren durumlarda resmi meteoroloji uyarılarını esas alın.
 

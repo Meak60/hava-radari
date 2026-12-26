@@ -371,6 +371,12 @@ O app é gratuito e contém anúncios.""",
        ("На 4 дня вперёд", "анимация облаков и осадков"), ("Ночная карта", "дождь и облака над огнями городов")]),
 }
 
+# 1.2.5: kısa ve tam açıklama store_listing.py'den (güncel özellikler)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from store_listing import L as _L
+for _k in T:
+    T[_k]["short"], T[_k]["full"] = _L[_k]["short"], _L[_k]["full"]
+
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(os.path.join(out, "diller"), exist_ok=True)
