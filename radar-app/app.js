@@ -13,7 +13,7 @@ const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2, 
   .setView([39.2, 35.2], 6);
 map.createPane('labels').style.zIndex = 640;
 map.getPane('labels').style.pointerEvents = 'none';
-map.attributionControl.addAttribution('Tahmin: NOAA GFS');
+map.attributionControl.addAttribution('Tahmin: NOAA GFS · © ECMWF (CC BY 4.0) · DWD ICON-EU');
 
 // Altlık harita. Varsayılan: NASA GIBS (ücretsiz, anahtarsız, ticari kullanım serbest — NASA'nın
 // ürünü desteklediği izlenimi verilmeden). config.js'te Esri anahtarı varsa daha ayrıntılı Esri görüntüsü kullanılır.

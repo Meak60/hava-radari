@@ -1,4 +1,4 @@
-"""DWD ICON-EU (açık veri, CC BY 4.0) → Türkiye ve çevresi için saatlik ince (≈7 km) bölge dosyaları.
+"""DWD ICON-EU (açık veri, CC BY 4.0) → Türkiye ve çevresi için saatlik ince (≈7 km) bölge dosyaları (5 gün).
 
 Her saat için e{h:03d}.webp üretir (h: GFS dosyalarıyla aynı saat numarası, latest.json "start"tan itibaren).
 Görüntü iki bloktan oluşur (REG_NI × REG_NJ, alt alta):
@@ -13,11 +13,20 @@ import io, json, re, sys, os, tempfile, urllib.request, datetime as dt
 import numpy as np, eccodes
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ecmwf_open
+
+# ECMWF ile birleştirme: Türkiye havalimanı ölçümleriyle karşılaştırmada sıcaklık ve yağışta ICON-EU tek başına,
+# bulut ve rüzgarda ICON-EU ile ECMWF'nin ortalaması en isabetlisiydi.
+EC_BOX = (176, 233, 72, 201)                 # 0.25° ızgarada 46°K–32°K, 18°D–50°D
+EC_MIX = {"cloud": 0.5, "u": 0.5, "v": 0.5}
+
 LO0, LA1, RES = 19.0, 45.0, 0.0625          # sol üst köşe (boylam, enlem)
 REG_NI, REG_NJ = 481, 193                    # 19–49°D, 33–45°K
 BASE = "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/"
 UA = {"User-Agent": "boran-icon-build/1.0"}
 HIGH_W = 0.4                                 # ince yüksek bulutun görünen bulut payı
+HOURLY, MAX_STEP = 78, 120                   # 78. saate kadar saatlik dosya, sonrası 120. saate kadar 3 saatlik
 
 
 def get(u):
@@ -100,31 +109,76 @@ def main():
     run = latest_run()
     print("ICON-EU koşusu", run, flush=True)
     R = Regrid(field("CLAT", run, 0), field("CLON", run, 0))
-    prev_tp = None
+    try:
+        ec = ecmwf_open.EC.load(t0 + dt.timedelta(hours=h0), n, box=EC_BOX)
+    except Exception as e:
+        print("ECMWF alınamadı:", e, flush=True)
+        ec = None
+    # bölge ızgarası → ECMWF parçasındaki konum (çift doğrusal ara değer)
+    yy = (90 - (LA1 - np.arange(REG_NJ) * RES)) / 0.25 - EC_BOX[0]
+    xx = (LO0 + np.arange(REG_NI) * RES) / 0.25 - EC_BOX[2]
+    Y, X = np.meshgrid(yy, xx, indexing="ij")
+    Yi, Xi = np.floor(Y).astype(int), np.floor(X).astype(int)
+    ty, tx = Y - Yi, X - Xi
+
+    def to_reg(a):
+        return (a[Yi, Xi] * (1 - tx) * (1 - ty) + a[Yi, Xi + 1] * tx * (1 - ty)
+                + a[Yi + 1, Xi] * (1 - tx) * ty + a[Yi + 1, Xi + 1] * tx * ty)
+
+    tps, cache = {}, {}
+
+    def tp(step):
+        if step not in tps:
+            tps[step] = field("TOT_PREC", run, step)
+        return tps[step]
+
+    def arrays(step):
+        """step saatindeki alanlar (yağış: önceki dosyadan bu yana saatlik ortalama)."""
+        if step in cache:
+            return cache[step]
+        prev = step - (1 if step <= HOURLY else 3)
+        prec = R(np.maximum(tp(step) - tp(prev), 0)) / (step - prev)
+        lo, mi, hi = (R(field(v, run, step)) / 100 for v in ("CLCL", "CLCM", "CLCH"))
+        cloud = np.clip(np.maximum.reduce([lo, mi, HIGH_W * hi]), 0, 1)
+        ww = R(field("WW", run, step))
+        snow = (((ww >= 70) & (ww <= 79)) | (ww == 85) | (ww == 86)).astype(float)
+        t2 = R(field("T_2M", run, step)) - 273.15
+        u, v = R(field("U_10M", run, step)), R(field("V_10M", run, step))
+        cape, lpi, fzl = R(field("CAPE_ML", run, step)), R(field("LPI_CON_MAX", run, step)), R(field("HZEROCL", run, step))
+        out = dict(cloud=cloud, prec=prec, snow=snow, t2=t2, u=u, v=v, cape=cape, lpi=lpi, fzl=fzl)
+        cache[step] = out
+        for k in [k for k in cache if k < step - 3]:
+            del cache[k]
+        return out
+
     made = []
     for h in range(h0, h0 + n):
         vt = t0 + dt.timedelta(hours=h)
         step = int((vt - run).total_seconds() // 3600)
-        if step < 1 or step > 78:
+        if step < 1 or step > MAX_STEP:
             continue
         try:
-            tp = field("TOT_PREC", run, step)
-            tp0 = prev_tp if prev_tp is not None and prev_tp[0] == step - 1 else (step - 1, field("TOT_PREC", run, step - 1))
-            prec = R(np.maximum(tp - tp0[1], 0))
-            prev_tp = (step, tp)
-            lo, mi, hi = (R(field(v, run, step)) / 100 for v in ("CLCL", "CLCM", "CLCH"))
-            cloud = np.clip(np.maximum.reduce([lo, mi, HIGH_W * hi]), 0, 1)
-            ww = R(field("WW", run, step))
-            snow = ((ww >= 70) & (ww <= 79)) | (ww == 85) | (ww == 86)
-            t2 = R(field("T_2M", run, step)) - 273.15
-            u, v = R(field("U_10M", run, step)), R(field("V_10M", run, step))
+            if step <= HOURLY or step % 3 == 0:
+                f = arrays(step)
+            else:                      # 78. saatten sonra dosyalar 3 saatlik: aradaki saatler doğrusal ara değer
+                a0, a1 = step - step % 3, step - step % 3 + 3
+                F0, F1, w = arrays(a0), arrays(a1), (step % 3) / 3
+                f = {k: (1 - w) * F0[k] + w * F1[k] for k in F0}
+                f["prec"] = F1["prec"]                    # o aralığın saatlik ortalaması
+                f["snow"] = np.where(w < 0.5, F0["snow"], F1["snow"])
+            e = ec.at(vt) if ec else None
+            if e is not None:
+                f = dict(f)
+                f["cloud"] = (1 - EC_MIX["cloud"]) * f["cloud"] + EC_MIX["cloud"] * to_reg(e["cloud"]) / 100
+                f["u"] = (1 - EC_MIX["u"]) * f["u"] + EC_MIX["u"] * to_reg(e["u"])
+                f["v"] = (1 - EC_MIX["v"]) * f["v"] + EC_MIX["v"] * to_reg(e["v"])
+            cloud, prec = f["cloud"], f["prec"]
             A = np.stack([np.round(cloud * 25) * 4 * 2.55,
                           np.where(prec < 0.05, 0, np.sqrt(prec) * 50),
-                          snow * 255.0], axis=-1)
-            B = np.stack([(t2 + 60) * 2, u * 2 + 128, v * 2 + 128], axis=-1)
-            cape, lpi, fzl = R(field("CAPE_ML", run, step)), R(field("LPI_CON_MAX", run, step)), R(field("HZEROCL", run, step))
-            hp = hail_prob(cape, lpi, fzl, prec)
-            C = np.stack([hp * 2.55, cape / 20, lpi * 5], axis=-1)
+                          f["snow"] * 255.0], axis=-1)
+            B = np.stack([(f["t2"] + 60) * 2, f["u"] * 2 + 128, f["v"] * 2 + 128], axis=-1)
+            hp = hail_prob(f["cape"], f["lpi"], f["fzl"], prec)
+            C = np.stack([hp * 2.55, f["cape"] / 20, f["lpi"] * 5], axis=-1)
             img = np.clip(np.rint(np.concatenate([A, B, C], axis=0)), 0, 255).astype(np.uint8)
             Image.fromarray(img, "RGB").save(f"{outdir}/e{h:03d}.webp", "WEBP", lossless=True, method=5)
             made.append(h)
@@ -136,7 +190,8 @@ def main():
     if not made:
         raise SystemExit("ICON-EU: hiç saat üretilemedi")
     json.dump(dict(lo0=LO0, la1=LA1, res=RES, ni=REG_NI, nj=REG_NJ, first=min(made), last=max(made),
-                   run=run.isoformat(), source="DWD ICON-EU (CC BY 4.0)", blocks=3),
+                   run=run.isoformat(), blocks=3,
+                   source="DWD ICON-EU (CC BY 4.0)" + (" + ECMWF açık veri (CC BY 4.0)" if ec else "")),
               open(f"{outdir}/region.json", "w"))
 
 

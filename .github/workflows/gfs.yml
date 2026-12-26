@@ -62,10 +62,10 @@ jobs:
       - name: GFS dosyalarını üret
         run: python gfs-pipeline/gfs_build.py --out site/gfs --hours 168 --workers 12 --keep 1 --skip-if-run "${{ steps.cur.outputs.run }}"
 
-      - name: Türkiye ve çevresi ince veri + dolu ihtimali (DWD ICON-EU)
+      - name: Türkiye ve çevresi ince veri + dolu ihtimali (DWD ICON-EU + ECMWF)
         if: hashFiles('site/gfs/latest.json') != ''
         continue-on-error: true      # olmazsa uygulama küresel veriyle çalışır
-        timeout-minutes: 35
+        timeout-minutes: 45
         run: |
           read START P < <(python -c "import json; m=json.load(open('site/gfs/latest.json')); print(m['start'], m['path'])")
           python gfs-pipeline/icon_build.py "site/gfs/$P" "$START" 0 168 2>&1 | grep -v "Mean of empty" | tail -n 5

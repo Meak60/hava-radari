@@ -34,6 +34,12 @@ import numpy as np
 import eccodes
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ecmwf_open
+
+EC_W = 0.5           # ECMWF payı (GFS ile eşit ağırlık: iki modelin ortalaması tek modelden daha isabetli)
+HIGH_W = 0.4         # ince yüksek bulutun görünen bulut payı (ICON-EU ile aynı)
+
 BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 ECC = threading.Lock()   # eccodes iş parçacığı güvenli değil
 UA = {"User-Agent": "hava-radari-gfs-pipeline/1.0"}
@@ -167,9 +173,15 @@ def down2(a):
     return c
 
 
-def build_hour(cycle, lead):
+def build_hour(cycle, lead, ec=None):
     idx = parse_idx(get(url(cycle, lead, idx=True)))
-    cloud, _ = field(cycle, lead, idx, "TCDC", "entire atmosphere")
+    lo, _ = field(cycle, lead, idx, "LCDC", "low cloud layer")
+    mi, _ = field(cycle, lead, idx, "MCDC", "middle cloud layer")
+    hi, _ = field(cycle, lead, idx, "HCDC", "high cloud layer")
+    if lo is not None and mi is not None and hi is not None:
+        cloud = np.maximum.reduce([lo, mi, HIGH_W * hi])     # görünen bulut: ince yüksek bulut "kapalı" yapmaz
+    else:
+        cloud, _ = field(cycle, lead, idx, "TCDC", "entire atmosphere")
     tmp, _ = field(cycle, lead, idx, "TMP", "2 m above ground")
     u, _ = field(cycle, lead, idx, "UGRD", "10 m above ground")
     v, _ = field(cycle, lead, idx, "VGRD", "10 m above ground")
@@ -195,6 +207,17 @@ def build_hour(cycle, lead):
     snow = down2(snow if snow is not None else z)
     if ext["apt"] is None:
         ext["apt"] = tmp
+    e = ec.at(cycle + dt.timedelta(hours=lead)) if ec else None
+    if e is not None:
+        mix = lambda g, x: (1 - EC_W) * g + EC_W * x
+        nt = mix(tmp, e["tmp"])
+        ext["apt"] = ext["apt"] + (nt - tmp)          # hissedilen: sıcaklık farkı kadar kaydır
+        tmp = nt
+        cloud, prec, u, v = mix(cloud, e["cloud"]), mix(prec, e["prec"]), mix(u, e["u"]), mix(v, e["v"])
+        snow = mix(snow, e["snow"])
+        ext["rh"] = mix(ext["rh"], e["rh"])
+        if e["gust"] is not None:
+            ext["gust"] = mix(ext["gust"], e["gust"])
     return cloud, prec, tmp, u, v, snow, ext
 
 
@@ -254,6 +277,12 @@ def main():
             break
         jobs.append((h, cyc, file_lead(lead)))
 
+    try:
+        ec = ecmwf_open.EC.load(start, a.hours)
+    except Exception as e:                      # ECMWF olmazsa yalnız GFS ile devam
+        print("ECMWF alınamadı:", e, flush=True)
+        ec = None
+
     folder = run.strftime("%Y%m%d%H")
     tmpdir = os.path.join(a.out, folder + ".tmp")
     os.makedirs(tmpdir, exist_ok=True)
@@ -265,7 +294,7 @@ def main():
 
     def work(item):
         (cyc, lead), hs = item
-        png = encode(*build_hour(cyc, lead))
+        png = encode(*build_hour(cyc, lead, ec))
         for h in hs:
             with open(os.path.join(tmpdir, f"h{h:03d}.webp"), "wb") as f:
                 f.write(png)
@@ -283,7 +312,7 @@ def main():
     os.replace(tmpdir, final)
     meta = {"run": run.strftime("%Y-%m-%dT%H:00Z"), "start": start.strftime("%Y-%m-%dT%H:00:00Z"),
             "hours": len(jobs), "format": 3, "path": folder + "/",
-            "source": "NOAA GFS 0.25° (kamu malı)"}
+            "source": "NOAA GFS 0.25° (kamu malı)" + (f" + ECMWF IFS açık veri (CC BY 4.0), koşu {ec.run:%Y-%m-%d %HZ}" if ec else "")}
     with open(os.path.join(a.out, "latest.json"), "w") as f:
         json.dump(meta, f)
     runs = sorted(d for d in os.listdir(a.out) if d.isdigit())
