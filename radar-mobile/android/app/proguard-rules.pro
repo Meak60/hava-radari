@@ -35,5 +35,7 @@
 -keep class androidx.room.** { *; }
 -keep class androidx.startup.** { *; }
 -keep class * implements androidx.startup.Initializer { <init>(); }
-# Sınıf adları karıştırılmaz: paket 10 MB altında kalır, hata kayıtları okunur kalır
--dontobfuscate
+# -dontobfuscate KULLANMA: R8 yardımcı metotları com.android.tools.r8.RecordTag adıyla kalır,
+# Android 16'da sistemdeki aynı adlı sınıf öne geçer (NoSuchMethodError) ve uygulama açılışta kapanır.
+# Hata kayıtları Play'de mapping ile okunur; satır bilgisi korunur:
+-keepattributes SourceFile,LineNumberTable
