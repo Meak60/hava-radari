@@ -12,3 +12,5 @@ radar-mobile/imza/
 *.jks
 *.keystore
 keystore.properties
+
+radar-mobile/eslemeler/

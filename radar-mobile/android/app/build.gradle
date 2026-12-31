@@ -69,12 +69,7 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
-// -dontobfuscate ile eşleme dosyası gereksiz; pakete boş girer (mağaza yükleme sınırı için küçük paket)
-afterEvaluate {
-    tasks.matching { it.name == 'minifyReleaseWithR8' }.configureEach {
-        doLast { fileTree(layout.buildDirectory.dir('outputs/mapping/release')).matching { include 'mapping.txt' }.each { it.text = '' } }
-    }
-}
+// Eşleme dosyası (mapping.txt) pakete girer: Play çökme kayıtlarını onunla okunur hale getirir. Boşaltma.
 
 
 try {
