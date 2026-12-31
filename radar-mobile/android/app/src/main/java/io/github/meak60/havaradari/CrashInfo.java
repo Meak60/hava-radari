@@ -68,10 +68,10 @@ final class CrashInfo {
                 for (ApplicationExitInfo x : list) {
                     if (x.getTimestamp() <= shown) continue;
                     int r = x.getReason();
+                    // Yalnız gerçek çökme/donma. Bellek azlığı, Google hizmetlerinin yeniden başlaması (DEPENDENCY_DIED),
+                    // sistemin sinyalle kapatması gibi arka plandaki olağan kapanmalar kullanıcıya gösterilmez.
                     boolean bad = r == ApplicationExitInfo.REASON_CRASH || r == ApplicationExitInfo.REASON_CRASH_NATIVE
-                            || r == ApplicationExitInfo.REASON_ANR || r == ApplicationExitInfo.REASON_LOW_MEMORY
-                            || r == ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE || r == ApplicationExitInfo.REASON_INITIALIZATION_FAILURE
-                            || r == ApplicationExitInfo.REASON_DEPENDENCY_DIED || r == ApplicationExitInfo.REASON_SIGNALED;
+                            || r == ApplicationExitInfo.REASON_ANR || r == ApplicationExitInfo.REASON_INITIALIZATION_FAILURE;
                     if (!bad) continue;
                     newest = Math.max(newest, x.getTimestamp());
                     out.append("Neden: ").append(reason(r)).append(" (").append(r).append(")")
